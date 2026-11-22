@@ -1,29 +1,20 @@
 using System;
-using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using SweetBakery.Filters;
 using SweetBakery.Models;
 
 namespace SweetBakery.Controllers
 {
+    [QuyenAdmin]
     public class QuanLySanPhamController : Controller
     {
         private ShopDbContext db = new ShopDbContext();
 
-        private bool LaAdmin()
-        {
-            return Session["VaiTro"] as string == "admin";
-        }
-
         public ActionResult Index(string tuKhoa, int? maDanhMuc, string sapXep, int? trang)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var sanPhams = db.SanPhams.AsQueryable();
 
             if (!string.IsNullOrEmpty(tuKhoa))
@@ -89,10 +80,6 @@ namespace SweetBakery.Controllers
 
         public ActionResult ChiTiet(int? id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             if (id == null)
             {
                 return HttpNotFound();
@@ -108,23 +95,14 @@ namespace SweetBakery.Controllers
 
         public ActionResult Them()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             ViewBag.DanhMucs = db.DanhMucs.OrderBy(d => d.TenDanhMuc).ToList();
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Them(SanPham sanPham, HttpPostedFileBase hinhAnhFile)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             if (sanPham.GiaGoc.HasValue && sanPham.GiaGoc.Value <= 0)
             {
                 sanPham.GiaGoc = null;
@@ -135,6 +113,20 @@ namespace SweetBakery.Controllers
                 sanPham.HinhAnh = LuuHinhAnh(hinhAnhFile, "croissant.jpg");
                 db.SanPhams.Add(sanPham);
                 db.SaveChanges();
+
+                db.PhanLoaiSanPhams.Add(new PhanLoaiSanPham
+                {
+                    MaSanPham = sanPham.MaSanPham,
+                    TenPhanLoai = "Mặc định",
+                    Gia = sanPham.Gia,
+                    GiaGoc = sanPham.GiaGoc,
+                    SoLuongTon = sanPham.SoLuongTon,
+                    DaBan = sanPham.DaBan
+                });
+                db.SaveChanges();
+                SanPhamHelper.DongBo(db, sanPham);
+                db.SaveChanges();
+
                 TempData["ThongBao"] = "Đã thêm bánh [" + sanPham.TenSanPham + "] thành công!";
                 return RedirectToAction("Index");
             }
@@ -145,10 +137,6 @@ namespace SweetBakery.Controllers
 
         public ActionResult Sua(int? id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             if (id == null)
             {
                 return HttpNotFound();
@@ -165,13 +153,9 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Sua(SanPham sanPham, HttpPostedFileBase hinhAnhFile)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             if (sanPham.GiaGoc.HasValue && sanPham.GiaGoc.Value <= 0)
             {
                 sanPham.GiaGoc = null;
@@ -186,9 +170,13 @@ namespace SweetBakery.Controllers
                 }
 
                 sanPham.HinhAnh = LuuHinhAnh(hinhAnhFile, sanPhamCu.HinhAnh);
-
                 db.Entry(sanPhamCu).CurrentValues.SetValues(sanPham);
                 db.SaveChanges();
+
+                // Giá, tồn và số đã bán được quản lý riêng theo từng phân loại.
+                SanPhamHelper.DongBo(db, sanPhamCu);
+                db.SaveChanges();
+
                 TempData["ThongBao"] = "Đã cập nhật bánh [" + sanPham.TenSanPham + "] thành công!";
                 return RedirectToAction("Index");
             }
@@ -198,13 +186,9 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Xoa(int id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var sanPham = db.SanPhams.Find(id);
             if (sanPham == null)
             {
@@ -217,8 +201,11 @@ namespace SweetBakery.Controllers
                 return RedirectToAction("Index");
             }
 
+            db.DanhGias.RemoveRange(db.DanhGias.Where(d => d.MaSanPham == id));
+            db.PhanLoaiSanPhams.RemoveRange(db.PhanLoaiSanPhams.Where(p => p.MaSanPham == id));
             db.SanPhams.Remove(sanPham);
             db.SaveChanges();
+
             TempData["ThongBao"] = "Đã xóa bánh [" + sanPham.TenSanPham + "] thành công!";
             return RedirectToAction("Index");
         }

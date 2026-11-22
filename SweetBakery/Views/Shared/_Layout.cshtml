@@ -39,7 +39,7 @@
                         <a href="@Url.Action("LichSu", "DonHang")" class="user-link">Lịch Sử Mua Hàng</a>
                         @if (vaiTro == "admin")
                         {
-                            <a href="@Url.Action("Index", "QuanLySanPham")" class="user-link">⚙️ Quản Lý</a>
+                            <a href="@Url.Action("Index", "QuanLyDashboard")" class="user-link">⚙️ Quản Lý</a>
                         }
                         <a href="@Url.Action("DangXuat", "TaiKhoan")" class="btn-logout">Đăng Xuất</a>
                     </div>
@@ -112,8 +112,9 @@
                 <div class="cot-footer">
                     <h3>Đăng Ký Nhận Khuyến Mãi</h3>
                     <p>Nhận ngay mã giảm giá 10% cho đơn hàng đầu tiên khi đăng ký email tại đây:</p>
-                    <form class="phuong-thuc-nhan-tin" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký nhận tin khuyến mãi!');">
-                        <input type="email" placeholder="Nhập email của bạn..." required>
+                    <form class="phuong-thuc-nhan-tin" action="@Url.Action("DangKyNhanTin", "Home")" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="email" name="email" placeholder="Nhập email của bạn..." required>
                         <button type="submit" class="nut-bam">Gửi</button>
                     </form>
                 </div>

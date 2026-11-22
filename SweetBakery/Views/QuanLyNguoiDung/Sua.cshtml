@@ -10,6 +10,7 @@
 <div class="admin-khung-form">
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
         @Html.HiddenFor(m => m.MatKhau)
 
         <div class="luoi-2-cot-form">

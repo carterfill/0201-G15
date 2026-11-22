@@ -10,6 +10,8 @@
 <div class="admin-khung-form">
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
+
         <div class="hang-nhap">
             @Html.LabelFor(m => m.TenDanhMuc)
             @Html.TextBoxFor(m => m.TenDanhMuc, new { @class = "admin-o-nhap", placeholder = "Ví dụ: Bánh Kem Sinh Nhật" })

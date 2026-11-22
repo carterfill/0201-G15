@@ -31,6 +31,7 @@
 
         <div>
             <form action="@Url.Action("GuiLienHe", "Home")" method="post" class="form-nhap-lieu form-lien-he">
+                @Html.AntiForgeryToken()
                 <h3 class="tieu-de-form">Gửi Lời Nhắn Cho Tiệm</h3>
 
                 <div class="hang-nhap">

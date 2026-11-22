@@ -2,8 +2,15 @@
 @{
     ViewBag.Title = "Quản Lý Đơn Hàng";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
-    int? trangThaiLoc = ViewBag.TrangThaiLoc;
-    int demChoXacNhan = ViewBag.DemChoXacNhan;
+    int? trangThaiLoc = ViewBag.TrangThaiLoc as int?;
+    string trangThaiThanhToanLoc = ViewBag.TrangThaiThanhToanLoc as string;
+    int demChoXacNhan = (int)ViewBag.DemChoXacNhan;
+    string tuKhoa = ViewBag.TuKhoa as string;
+    DateTime? tuNgay = ViewBag.TuNgay as DateTime?;
+    DateTime? denNgay = ViewBag.DenNgay as DateTime?;
+    int trangHienTai = (int)ViewBag.TrangHienTai;
+    int tongSoTrang = (int)ViewBag.TongSoTrang;
+    int tongSoDon = (int)ViewBag.TongSoDon;
 }
 <div class="admin-header-trang">
     <h2>📦 Quản Lý Đơn Hàng</h2>
@@ -13,20 +20,61 @@
     }
 </div>
 
-<div class="admin-thanh-cong-cu">
-    <a href="@Url.Action("Index")" class="nut-bam nut-bam-nho @(trangThaiLoc == null ? "admin-dang-chon" : "nut-bam-phu")">Tất cả</a>
-    <a href="@Url.Action("Index", new { trangThai = 1 })" class="nut-bam nut-bam-nho @(trangThaiLoc == 1 ? "admin-dang-chon" : "nut-bam-phu")">⏳ Chờ xác nhận</a>
-    <a href="@Url.Action("Index", new { trangThai = 2 })" class="nut-bam nut-bam-nho @(trangThaiLoc == 2 ? "admin-dang-chon" : "nut-bam-phu")">🧑‍🍳 Đang làm bánh</a>
-    <a href="@Url.Action("Index", new { trangThai = 3 })" class="nut-bam nut-bam-nho @(trangThaiLoc == 3 ? "admin-dang-chon" : "nut-bam-phu")">🚚 Đang giao</a>
-    <a href="@Url.Action("Index", new { trangThai = 4 })" class="nut-bam nut-bam-nho @(trangThaiLoc == 4 ? "admin-dang-chon" : "nut-bam-phu")">✅ Đã giao</a>
-    <a href="@Url.Action("Index", new { trangThai = 5 })" class="nut-bam nut-bam-nho @(trangThaiLoc == 5 ? "admin-dang-chon" : "nut-bam-phu")">❌ Đã hủy</a>
-</div>
+<form method="get" action="@Url.Action("Index")" class="admin-khung-form" style="margin-bottom: 18px;">
+    <div class="luoi-2-cot-form">
+        <div class="hang-nhap">
+            <label>Tìm khách hàng / số điện thoại / mã đơn</label>
+            <input type="text" name="tuKhoa" value="@tuKhoa" class="admin-o-nhap" placeholder="VD: Nguyễn, 0912..., SB-12">
+        </div>
+        <div class="hang-nhap">
+            <label>Trạng thái đơn</label>
+            <select name="trangThai" class="admin-o-nhap">
+                <option value="" selected="@(trangThaiLoc == null)">Tất cả trạng thái</option>
+                <option value="1" selected="@(trangThaiLoc == 1)">Chờ xác nhận</option>
+                <option value="2" selected="@(trangThaiLoc == 2)">Đang làm bánh</option>
+                <option value="3" selected="@(trangThaiLoc == 3)">Đang giao</option>
+                <option value="4" selected="@(trangThaiLoc == 4)">Đã giao</option>
+                <option value="5" selected="@(trangThaiLoc == 5)">Đã hủy</option>
+            </select>
+        </div>
+    </div>
 
-@if (Model.Count == 0)
+    <div class="luoi-3-cot-form">
+        <div class="hang-nhap">
+            <label>Trạng thái thanh toán</label>
+            <select name="trangThaiThanhToan" class="admin-o-nhap">
+                <option value="" selected="@(string.IsNullOrEmpty(trangThaiThanhToanLoc))">Tất cả</option>
+                <option value="@TrangThaiThanhToan.ChuaThanhToan" selected="@(trangThaiThanhToanLoc == TrangThaiThanhToan.ChuaThanhToan)">@TrangThaiThanhToan.ChuaThanhToan</option>
+                <option value="@TrangThaiThanhToan.ChoXacNhan" selected="@(trangThaiThanhToanLoc == TrangThaiThanhToan.ChoXacNhan)">@TrangThaiThanhToan.ChoXacNhan</option>
+                <option value="@TrangThaiThanhToan.DaThanhToan" selected="@(trangThaiThanhToanLoc == TrangThaiThanhToan.DaThanhToan)">@TrangThaiThanhToan.DaThanhToan</option>
+                <option value="@TrangThaiThanhToan.DaHoanTien" selected="@(trangThaiThanhToanLoc == TrangThaiThanhToan.DaHoanTien)">@TrangThaiThanhToan.DaHoanTien</option>
+            </select>
+        </div>
+        <div class="hang-nhap">
+            <label>Từ ngày</label>
+            <input type="date" name="tuNgay" value="@(tuNgay.HasValue ? tuNgay.Value.ToString("yyyy-MM-dd") : "")" class="admin-o-nhap">
+        </div>
+        <div class="hang-nhap">
+            <label>Đến ngày</label>
+            <input type="date" name="denNgay" value="@(denNgay.HasValue ? denNgay.Value.ToString("yyyy-MM-dd") : "")" class="admin-o-nhap">
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 12px;">
+        <button type="submit" class="nut-bam">🔎 Lọc Đơn</button>
+        <a href="@Url.Action("Index")" class="nut-bam nut-bam-phu">Đặt lại</a>
+        <span style="font-size: 13.5px; color: var(--text-muted); align-self: center;">Tìm thấy <strong>@tongSoDon</strong> đơn</span>
+    </div>
+</form>
+
+@Html.Partial("_DanhSachDonHang", Model)
+
+@if (tongSoTrang > 1)
 {
-    <p style="padding: 30px 0; color: var(--text-muted);">Không có đơn hàng nào ở trạng thái này.</p>
-}
-else
-{
-    @Html.Partial("_DanhSachDonHang", Model)
+    <div class="khung-phan-trang">
+        @for (int i = 1; i <= tongSoTrang; i++)
+        {
+            <a href="@Url.Action("Index", new { tuKhoa = tuKhoa, trangThai = trangThaiLoc, trangThaiThanhToan = trangThaiThanhToanLoc, tuNgay = tuNgay, denNgay = denNgay, trang = i })" class="nut-phan-trang @(i == trangHienTai ? "dang-chon" : "")">@i</a>
+        }
+    </div>
 }

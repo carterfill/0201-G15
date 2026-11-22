@@ -1,45 +1,34 @@
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using SweetBakery.Filters;
 using SweetBakery.Models;
 
 namespace SweetBakery.Controllers
 {
+    [QuyenAdmin]
     public class QuanLyDanhMucController : Controller
     {
         private ShopDbContext db = new ShopDbContext();
 
-        private bool LaAdmin()
-        {
-            return Session["VaiTro"] as string == "admin";
-        }
-
         public ActionResult Index()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var danhMucs = db.DanhMucs.OrderBy(d => d.MaDanhMuc).ToList();
             return View(danhMucs);
         }
 
         public ActionResult Them()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Them(DanhMuc danhMuc)
         {
-            if (!LaAdmin())
+            if (db.DanhMucs.Any(d => d.TenDanhMuc == danhMuc.TenDanhMuc))
             {
-                return RedirectToAction("DangNhap", "TaiKhoan");
+                ModelState.AddModelError("TenDanhMuc", "Tên danh mục này đã tồn tại.");
             }
 
             if (ModelState.IsValid)
@@ -54,10 +43,6 @@ namespace SweetBakery.Controllers
 
         public ActionResult Sua(int? id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             if (id == null)
             {
                 return HttpNotFound();
@@ -72,11 +57,12 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Sua(DanhMuc danhMuc)
         {
-            if (!LaAdmin())
+            if (db.DanhMucs.Any(d => d.TenDanhMuc == danhMuc.TenDanhMuc && d.MaDanhMuc != danhMuc.MaDanhMuc))
             {
-                return RedirectToAction("DangNhap", "TaiKhoan");
+                ModelState.AddModelError("TenDanhMuc", "Tên danh mục này đã tồn tại.");
             }
 
             if (ModelState.IsValid)
@@ -90,13 +76,9 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Xoa(int id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var danhMuc = db.DanhMucs.Find(id);
             if (danhMuc == null)
             {

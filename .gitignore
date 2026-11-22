@@ -1,0 +1,26 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pubxml
+*.pubxml.user
+
+# Build output
+bin/
+obj/
+packages/
+*.pdb
+*.log
+
+# Local database
+*.mdf
+*.ldf
+
+# Cấu hình bí mật (PayOS, VietQR, connection string...)
+**/App_Data/appSettings.config
+**/App_Data/*.secret.config
+
+# File không thuộc source
+0201-G02_Beauty-Cosmetic.docx

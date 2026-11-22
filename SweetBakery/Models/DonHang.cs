@@ -37,6 +37,32 @@ namespace SweetBakery.Models
         public string GhiChu { get; set; }
 
         [StringLength(100)]
+        [Display(Name = "Mã voucher đã dùng")]
+        public string MaVoucher { get; set; }
+
+        [Display(Name = "Mã đơn gửi PayOS")]
+        public long PayOsOrderCode { get; set; }
+
+        [StringLength(100)]
+        [Display(Name = "Mã link thanh toán PayOS")]
+        public string PaymentLinkId { get; set; }
+
+        [StringLength(500)]
+        [Display(Name = "Link thanh toán PayOS")]
+        public string CheckoutUrl { get; set; }
+
+        [StringLength(1000)]
+        [Display(Name = "Mã QR PayOS")]
+        public string QrCode { get; set; }
+
+        [StringLength(100)]
+        [Display(Name = "Mã giao dịch PayOS")]
+        public string PayOsReference { get; set; }
+
+        [Display(Name = "Thời gian thanh toán")]
+        public DateTime? ThoiGianThanhToan { get; set; }
+
+        [StringLength(100)]
         [Display(Name = "Phương thức thanh toán")]
         public string PhuongThucThanhToan { get; set; }
 

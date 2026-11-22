@@ -11,6 +11,8 @@
 <div class="admin-khung-form">
     @using (Html.BeginForm(null, null, FormMethod.Post, new { enctype = "multipart/form-data" }))
     {
+        @Html.AntiForgeryToken()
+
         <div class="luoi-2-cot-form">
             <div class="hang-nhap">
                 @Html.LabelFor(m => m.TenSanPham)
@@ -68,6 +70,10 @@
                 @Html.LabelFor(m => m.Sao)
                 @Html.DropDownListFor(m => m.Sao, new SelectList(new[] { 1, 2, 3, 4, 5 }), new { @class = "admin-o-nhap" })
             </div>
+        </div>
+
+        <div class="admin-khung-thong-tin" style="margin-bottom: 15px;">
+            <p style="font-size: 13.5px; color: var(--text-main);">Giá và tồn kho bên dưới sẽ tạo <strong>phân loại Mặc định</strong>. Sau khi lưu, bạn có thể thêm các kích cỡ khác ở nút “Phân Loại”.</p>
         </div>
 
         <div class="luoi-2-cot-form">

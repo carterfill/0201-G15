@@ -1,0 +1,22 @@
+@model SweetBakery.Models.MaGiamGia
+@{
+    ViewBag.Title = "Sửa Voucher";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<div class="admin-header-trang">
+    <h2>✏️ Sửa Voucher: @Model.Code</h2>
+</div>
+
+<div class="admin-khung-form">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaGiamGiaId)
+        @Html.Partial("_FormVoucher", Model)
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="nut-bam">💾 Cập Nhật Voucher</button>
+            <a href="@Url.Action("Index")" class="nut-bam nut-bam-phu">&larr; Quay Lại</a>
+        </div>
+    }
+</div>

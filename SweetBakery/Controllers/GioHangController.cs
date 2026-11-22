@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using SweetBakery.Models;
@@ -20,30 +22,92 @@ namespace SweetBakery.Controllers
             return gioHang;
         }
 
-        public ActionResult Index()
+        private List<MonTrongGio> LayDanhSachMon()
         {
-            var gioHang = LayGioHang();
             var dsMon = new List<MonTrongGio>();
+            var gioHang = LayGioHang();
+            var gioHangHopLe = new List<GioHangItem>();
+
             foreach (var item in gioHang)
             {
-                var sanPham = db.SanPhams.Find(item.MaSanPham);
-                if (sanPham != null)
+                var phanLoai = db.PhanLoaiSanPhams
+                    .Include(p => p.SanPham)
+                    .FirstOrDefault(p => p.MaPhanLoai == item.MaPhanLoai);
+
+                if (phanLoai != null)
                 {
-                    var mon = new MonTrongGio();
-                    mon.SanPham = sanPham;
-                    mon.SoLuong = item.SoLuong;
-                    dsMon.Add(mon);
+                    dsMon.Add(new MonTrongGio { PhanLoai = phanLoai, SoLuong = item.SoLuong });
+                    gioHangHopLe.Add(item);
                 }
             }
-            ViewBag.MaGiamGia = Session["MaGiamGia"] as string;
+
+            if (gioHangHopLe.Count != gioHang.Count)
+            {
+                Session["GioHang"] = gioHangHopLe;
+            }
+            return dsMon;
+        }
+
+        private decimal LayTamTinh()
+        {
+            decimal tamTinh = 0;
+            foreach (var mon in LayDanhSachMon())
+            {
+                tamTinh += mon.ThanhTien;
+            }
+            return tamTinh;
+        }
+
+        public ActionResult Index()
+        {
+            var dsMon = LayDanhSachMon();
+            var homNay = DateTime.Now;
+
+            ViewBag.MaVoucher = Session["MaVoucher"] as string;
+            ViewBag.TamTinh = LayTamTinh();
+            ViewBag.DanhSachVoucher = db.MaGiamGias
+                .Where(v => v.DangHoatDong
+                    && v.SoLuong > 0
+                    && v.NgayBatDau <= homNay
+                    && v.NgayKetThuc >= homNay)
+                .OrderBy(v => v.DonToiThieu)
+                .Take(5)
+                .ToList();
+
             return View(dsMon);
         }
 
         [HttpPost]
-        public ActionResult Them(int id, int soLuong = 1, bool muaNgay = false)
+        [ValidateAntiForgeryToken]
+        public ActionResult Them(int? maPhanLoai, int? id, int soLuong = 1, bool muaNgay = false)
         {
-            var sanPham = db.SanPhams.Find(id);
-            if (sanPham == null)
+            PhanLoaiSanPham phanLoai = null;
+            if (maPhanLoai.HasValue)
+            {
+                phanLoai = db.PhanLoaiSanPhams
+                    .Include(p => p.SanPham)
+                    .FirstOrDefault(p => p.MaPhanLoai == maPhanLoai.Value);
+            }
+            else if (id.HasValue)
+            {
+                // Thẻ sản phẩm chỉ gửi mã sản phẩm, chọn phân loại còn hàng rẻ nhất.
+                phanLoai = db.PhanLoaiSanPhams
+                    .Include(p => p.SanPham)
+                    .Where(p => p.MaSanPham == id.Value && p.SoLuongTon > 0)
+                    .OrderBy(p => p.Gia)
+                    .FirstOrDefault();
+
+                if (phanLoai == null)
+                {
+                    phanLoai = db.PhanLoaiSanPhams
+                        .Include(p => p.SanPham)
+                        .Where(p => p.MaSanPham == id.Value)
+                        .OrderBy(p => p.Gia)
+                        .FirstOrDefault();
+                }
+            }
+
+            if (phanLoai == null)
             {
                 return HttpNotFound();
             }
@@ -53,12 +117,12 @@ namespace SweetBakery.Controllers
             }
 
             var gioHang = LayGioHang();
-            var item = gioHang.FirstOrDefault(g => g.MaSanPham == id);
+            var item = gioHang.FirstOrDefault(g => g.MaPhanLoai == phanLoai.MaPhanLoai);
             int soLuongHienTai = item != null ? item.SoLuong : 0;
 
-            if (soLuongHienTai + soLuong > sanPham.SoLuongTon)
+            if (soLuongHienTai + soLuong > phanLoai.SoLuongTon)
             {
-                TempData["ThongBao"] = "Chỉ còn " + sanPham.SoLuongTon + " chiếc [" + sanPham.TenSanPham + "] trong kho!";
+                TempData["ThongBao"] = "Chỉ còn " + phanLoai.SoLuongTon + " phần [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] trong kho!";
                 return RedirectToAction("Index", "GioHang");
             }
 
@@ -68,10 +132,10 @@ namespace SweetBakery.Controllers
             }
             else
             {
-                gioHang.Add(new GioHangItem { MaSanPham = id, SoLuong = soLuong });
+                gioHang.Add(new GioHangItem { MaPhanLoai = phanLoai.MaPhanLoai, SoLuong = soLuong });
             }
 
-            TempData["ThongBao"] = "Đã thêm [" + sanPham.TenSanPham + "] vào giỏ hàng! 🛒";
+            TempData["ThongBao"] = "Đã thêm [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] vào giỏ hàng! 🛒";
 
             if (muaNgay)
             {
@@ -81,12 +145,16 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
-        public ActionResult CapNhat(int id, int soLuong)
+        [ValidateAntiForgeryToken]
+        public ActionResult CapNhat(int maPhanLoai, int soLuong)
         {
             var gioHang = LayGioHang();
-            var item = gioHang.FirstOrDefault(g => g.MaSanPham == id);
-            var sanPham = db.SanPhams.Find(id);
-            if (item != null && sanPham != null)
+            var item = gioHang.FirstOrDefault(g => g.MaPhanLoai == maPhanLoai);
+            var phanLoai = db.PhanLoaiSanPhams
+                .Include(p => p.SanPham)
+                .FirstOrDefault(p => p.MaPhanLoai == maPhanLoai);
+
+            if (item != null && phanLoai != null)
             {
                 if (soLuong < 1)
                 {
@@ -96,10 +164,10 @@ namespace SweetBakery.Controllers
                 {
                     soLuong = 99;
                 }
-                if (soLuong > sanPham.SoLuongTon)
+                if (soLuong > phanLoai.SoLuongTon)
                 {
-                    soLuong = sanPham.SoLuongTon;
-                    TempData["ThongBao"] = "Số lượng tồn kho của [" + sanPham.TenSanPham + "] chỉ còn " + sanPham.SoLuongTon + "!";
+                    soLuong = phanLoai.SoLuongTon;
+                    TempData["ThongBao"] = "Số lượng tồn của [" + phanLoai.SanPham.TenSanPham + "] chỉ còn " + phanLoai.SoLuongTon + "!";
                 }
                 item.SoLuong = soLuong;
             }
@@ -107,10 +175,11 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
-        public ActionResult Xoa(int id)
+        [ValidateAntiForgeryToken]
+        public ActionResult Xoa(int maPhanLoai)
         {
             var gioHang = LayGioHang();
-            var item = gioHang.FirstOrDefault(g => g.MaSanPham == id);
+            var item = gioHang.FirstOrDefault(g => g.MaPhanLoai == maPhanLoai);
             if (item != null)
             {
                 gioHang.Remove(item);
@@ -119,6 +188,7 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult XoaTatCa()
         {
             LayGioHang().Clear();
@@ -126,23 +196,41 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult ApDungVoucher(string maVoucher)
         {
             var ma = (maVoucher ?? "").Trim().ToUpper();
-            if (ma == "SWEET20")
+            var tamTinh = LayTamTinh();
+
+            if (tamTinh <= 0)
             {
-                Session["MaGiamGia"] = ma;
-                TempData["ThongBao"] = "Áp dụng mã SWEET20 thành công: Giảm 20.000 đ!";
+                TempData["ThongBao"] = "Vui lòng chọn bánh vào giỏ trước khi áp dụng mã giảm giá.";
+                return RedirectToAction("Index");
             }
-            else if (ma == "FREESHIP")
+
+            var voucher = db.MaGiamGias.FirstOrDefault(v => v.Code == ma);
+            var ketQua = VoucherHelper.KiemTra(voucher, tamTinh, DateTime.Now);
+
+            if (ketQua.HopLe)
             {
-                Session["MaGiamGia"] = ma;
-                TempData["ThongBao"] = "Áp dụng mã FREESHIP thành công: Miễn phí vận chuyển!";
+                Session["MaVoucher"] = voucher.Code;
+                TempData["ThongBao"] = ketQua.ThongBao;
             }
             else
             {
-                TempData["ThongBao"] = "Mã giảm giá không hợp lệ hoặc đã hết hạn! Thử mã: SWEET20 hoặc FREESHIP";
+                Session.Remove("MaVoucher");
+                TempData["ThongBao"] = ketQua.ThongBao;
             }
+
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult BoVoucher()
+        {
+            Session.Remove("MaVoucher");
+            TempData["ThongBao"] = "Đã bỏ mã giảm giá.";
             return RedirectToAction("Index");
         }
     }

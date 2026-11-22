@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -69,5 +70,7 @@ namespace SweetBakery.Models
         public int MaDanhMuc { get; set; }
 
         public virtual DanhMuc DanhMuc { get; set; }
+
+        public virtual ICollection<PhanLoaiSanPham> PhanLoais { get; set; } = new List<PhanLoaiSanPham>();
     }
 }

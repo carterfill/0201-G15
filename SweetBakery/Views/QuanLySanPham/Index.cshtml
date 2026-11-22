@@ -47,7 +47,7 @@
             <th>Danh Mục</th>
             <th>Giá Bán</th>
             <th>Số Lượng Tồn</th>
-            <th style="width: 240px;">Thao Tác</th>
+            <th style="width: 330px;">Thao Tác</th>
         </tr>
     </thead>
     <tbody>
@@ -74,7 +74,9 @@
                 <td>
                     <a href="@Url.Action("ChiTiet", new { id = sp.MaSanPham })" class="nut-bam nut-bam-nho">👁️ Chi Tiết</a>
                     <a href="@Url.Action("Sua", new { id = sp.MaSanPham })" class="nut-bam nut-bam-nho nut-sua">✏️ Sửa</a>
+                    <a href="@Url.Action("Index", "QuanLyPhanLoai", new { maSanPham = sp.MaSanPham })" class="nut-bam nut-bam-nho">📐 Phân Loại</a>
                     <form action="@Url.Action("Xoa", new { id = sp.MaSanPham })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bánh [@sp.TenSanPham] không?');">
+                        @Html.AntiForgeryToken()
                         <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
                     </form>
                 </td>

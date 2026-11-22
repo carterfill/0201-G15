@@ -1,0 +1,31 @@
+@{
+    Layout = null;
+    ViewBag.Title = "Có lỗi xảy ra - Sweet Bakery";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/style.css">
+</head>
+<body>
+    <header>
+        <div class="khung-chua thanh-menu">
+            <a href="@Url.Action("Index", "Home")" class="logo">🍰 Sweet<span>Bakery</span></a>
+        </div>
+    </header>
+    <main class="khung-chua">
+        <div class="gio-hang-trong" style="display: block;">
+            <p class="bieu-tuong">🧁</p>
+            <h2 style="color: var(--primary-dark); margin-bottom: 12px;">Rất tiếc, đã có lỗi xảy ra!</h2>
+            <p>Hệ thống chưa xử lý được yêu cầu của bạn. Vui lòng thử lại hoặc quay về trang chủ.</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap;">
+                <a href="@Url.Action("Index", "Home")" class="nut-bam">Về Trang Chủ</a>
+                <a href="@Url.Action("LienHe", "Home")" class="nut-bam nut-bam-phu">Liên Hệ Tiệm Bánh</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

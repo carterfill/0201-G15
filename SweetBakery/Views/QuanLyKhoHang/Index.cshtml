@@ -1,78 +1,111 @@
+@model List<SweetBakery.Models.PhanLoaiSanPham>
 @{
     ViewBag.Title = "Quản Lý Kho Hàng";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
-    var danhSachTon = (List<SweetBakery.Models.SanPham>)ViewBag.DanhSachTon;
-    var danhSachCanNhap = (List<SweetBakery.Models.SanPham>)ViewBag.DanhSachCanNhap;
+    var lichSuNhap = (List<SweetBakery.Models.LichSuNhapKho>)ViewBag.LichSuNhap;
 }
 <div class="admin-header-trang">
     <h2>🏬 Quản Lý Kho Hàng</h2>
+    <span style="font-size: 13.5px; color: var(--text-muted);">Tồn kho quản lý theo từng phân loại / kích cỡ</span>
 </div>
 
-<h3 style="margin: 20px 0 12px;">📦 Danh Sách Hàng Tồn (@danhSachTon món)</h3>
+<div class="admin-khung-form" style="margin-bottom: 22px;">
+    <h3 style="margin-bottom: 12px;">📥 Nhập Thêm Hàng</h3>
+    <form action="@Url.Action("NhapKho")" method="post" class="admin-thanh-cong-cu" style="margin-bottom: 0;">
+        @Html.AntiForgeryToken()
+        <select name="maPhanLoai" class="admin-o-nhap" style="flex: 1; min-width: 280px;" required>
+            <option value="">-- Chọn bánh và phân loại cần nhập --</option>
+            @foreach (var phanLoai in Model)
+            {
+                <option value="@phanLoai.MaPhanLoai">
+                    @phanLoai.SanPham.TenSanPham - @phanLoai.TenPhanLoai (tồn @phanLoai.SoLuongTon)
+                </option>
+            }
+        </select>
+        <input type="number" name="soLuong" min="1" max="10000" placeholder="Số lượng nhập" class="admin-o-nhap" style="width: 150px;" required>
+        <input type="text" name="ghiChu" placeholder="Ghi chú (không bắt buộc)" class="admin-o-nhap" style="width: 220px;">
+        <button type="submit" class="nut-bam">➕ Nhập Kho</button>
+    </form>
+</div>
+
+<h3 class="admin-tieu-de-khoi">📦 Tồn Kho Theo Phân Loại</h3>
 <table class="admin-bang">
     <thead>
         <tr>
             <th>Hình</th>
             <th>Tên Bánh</th>
             <th>Danh Mục</th>
+            <th>Phân Loại</th>
             <th>Giá Bán</th>
-            <th>Số Lượng Tồn</th>
+            <th>Tồn</th>
             <th>Đã Bán</th>
-            <th style="width: 120px;">Thao Tác</th>
+            <th>Trạng Thái</th>
+            <th style="width: 130px;">Thao Tác</th>
         </tr>
     </thead>
     <tbody>
-        @if (danhSachTon.Count == 0)
+        @if (Model.Count == 0)
         {
             <tr>
-                <td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">Không có hàng tồn nào!</td>
+                <td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);">Chưa có dữ liệu tồn kho.</td>
             </tr>
         }
-        @foreach (var sp in danhSachTon)
+        @foreach (var phanLoai in Model)
         {
             <tr>
-                <td><img src="~/Content/images/@sp.HinhAnh" alt="@sp.TenSanPham" class="admin-anh-mini"></td>
-                <td><strong>@sp.TenSanPham</strong></td>
-                <td>@sp.DanhMuc.TenDanhMuc</td>
-                <td>@sp.Gia.ToString("N0") đ</td>
-                <td><span class="admin-so-luong">@sp.SoLuongTon</span></td>
-                <td>@sp.DaBan</td>
-                <td><a href="@Url.Action("Sua", "QuanLySanPham", new { id = sp.MaSanPham })" class="nut-bam nut-bam-nho nut-sua">✏️ Nhập Thêm</a></td>
+                <td><img src="~/Content/images/@phanLoai.SanPham.HinhAnh" alt="@phanLoai.SanPham.TenSanPham" class="admin-anh-mini"></td>
+                <td><strong>@phanLoai.SanPham.TenSanPham</strong></td>
+                <td>@phanLoai.SanPham.DanhMuc.TenDanhMuc</td>
+                <td>@phanLoai.TenPhanLoai</td>
+                <td>@phanLoai.Gia.ToString("N0") đ</td>
+                <td><span class="admin-so-luong @(phanLoai.SoLuongTon <= 5 ? "admin-so-luong-het" : "")">@phanLoai.SoLuongTon</span></td>
+                <td>@phanLoai.DaBan</td>
+                <td>
+                    @if (phanLoai.SoLuongTon == 0)
+                    {
+                        <span class="badge-trang-thai badge-da-huy">Hết hàng</span>
+                    }
+                    else if (phanLoai.SoLuongTon <= 5)
+                    {
+                        <span class="badge-trang-thai badge-cho-xac-nhan">Sắp hết</span>
+                    }
+                    else
+                    {
+                        <span class="badge-trang-thai badge-da-giao">Còn hàng</span>
+                    }
+                </td>
+                <td><a href="@Url.Action("Sua", "QuanLyPhanLoai", new { id = phanLoai.MaPhanLoai })" class="nut-bam nut-bam-nho nut-sua">✏️ Sửa</a></td>
             </tr>
         }
     </tbody>
 </table>
 
-<h3 style="margin: 30px 0 12px;">🛒 Danh Sách Hàng Cần Nhập (@danhSachCanNhap món)</h3>
+<h3 class="admin-tieu-de-khoi">🧾 Lịch Sử Nhập Kho Gần Đây</h3>
 <table class="admin-bang">
     <thead>
         <tr>
-            <th>Hình</th>
-            <th>Tên Bánh</th>
-            <th>Danh Mục</th>
-            <th>Giá Bán</th>
-            <th>Số Lượng Tồn</th>
-            <th>Đã Bán</th>
-            <th style="width: 120px;">Thao Tác</th>
+            <th>Ngày nhập</th>
+            <th>Bánh</th>
+            <th>Phân loại</th>
+            <th>Số lượng</th>
+            <th>Ghi chú</th>
         </tr>
     </thead>
     <tbody>
-        @if (danhSachCanNhap.Count == 0)
+        @if (lichSuNhap.Count == 0)
         {
             <tr>
-                <td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">Tất cả món bánh đều còn hàng!</td>
+                <td colspan="5" style="text-align: center; padding: 22px; color: var(--text-muted);">Chưa có lịch sử nhập kho.</td>
             </tr>
         }
-        @foreach (var sp in danhSachCanNhap)
+        @foreach (var lichSu in lichSuNhap)
         {
             <tr>
-                <td><img src="~/Content/images/@sp.HinhAnh" alt="@sp.TenSanPham" class="admin-anh-mini"></td>
-                <td><strong>@sp.TenSanPham</strong></td>
-                <td>@sp.DanhMuc.TenDanhMuc</td>
-                <td>@sp.Gia.ToString("N0") đ</td>
-                <td><span class="admin-so-luong">0</span></td>
-                <td>@sp.DaBan</td>
-                <td><a href="@Url.Action("Sua", "QuanLySanPham", new { id = sp.MaSanPham })" class="nut-bam nut-bam-nho nut-sua">✏️ Nhập Hàng</a></td>
+                <td>@lichSu.NgayNhap.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@lichSu.PhanLoai.SanPham.TenSanPham</td>
+                <td>@lichSu.PhanLoai.TenPhanLoai</td>
+                <td><strong>+@lichSu.SoLuong</strong></td>
+                <td>@lichSu.GhiChu</td>
             </tr>
         }
     </tbody>

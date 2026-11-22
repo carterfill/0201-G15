@@ -1,6 +1,12 @@
 @model SweetBakery.Models.DonHang
 @{
     ViewBag.Title = "Đặt Hàng Thành Công - Sweet Bakery";
+    string noiDungChuyenKhoan = "SB-" + Model.MaDonHang;
+    bool laPayOs = Model.PhuongThucThanhToan != null && Model.PhuongThucThanhToan.Contains("PayOS");
+    bool choThanhToanQr = !laPayOs
+        && Model.PhuongThucThanhToan != null
+        && Model.PhuongThucThanhToan.Contains("QR")
+        && Model.TrangThaiThanhToan == TrangThaiThanhToan.ChoXacNhan;
 }
 <main class="khung-chua">
     <div class="gio-hang-trong" style="display: block;">
@@ -8,7 +14,31 @@
         <h2 style="color: var(--primary-dark); margin-bottom: 15px;">ĐẶT HÀNG THÀNH CÔNG!</h2>
         <p>Cảm ơn bạn: <strong>@Model.HoTenNguoiNhan</strong></p>
         <p>Mã đơn hàng của bạn là: <strong style="color: var(--primary); font-size: 22px;">#SB-@Model.MaDonHang</strong></p>
-        <p>Sweet Bakery sẽ liên hệ và giao bánh trong thời gian sớm nhất!</p>
+        <p>Tổng thanh toán: <strong>@Model.TongTien.ToString("N0") đ</strong> · @Model.PhuongThucThanhToan</p>
+
+        @if (laPayOs)
+        {
+            @Html.Partial("_ThanhToanPayOs", Model)
+        }
+        else if (choThanhToanQr)
+        {
+            <div class="hop-thanh-toan-qr">
+                <h3>Quét mã QR để chuyển khoản</h3>
+                <img src="@VietQrHelper.TaoUrl(Model.TongTien, noiDungChuyenKhoan)" alt="Mã QR chuyển khoản đơn #SB-@Model.MaDonHang" class="anh-qr-thanh-toan">
+                <div class="thong-tin-chuyen-khoan">
+                    <p><strong>Ngân hàng:</strong> @VietQrHelper.TenNganHang()</p>
+                    <p><strong>Số tài khoản:</strong> @VietQrHelper.SoTaiKhoan()</p>
+                    <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0") đ</p>
+                    <p><strong>Nội dung:</strong> @noiDungChuyenKhoan</p>
+                </div>
+                <p class="ghi-chu-qr">Sau khi chuyển khoản, đơn hàng sẽ được tiệm kiểm tra và xác nhận thanh toán. Nếu ảnh QR không hiển thị, hãy dùng thông tin chuyển khoản bên trên.</p>
+            </div>
+        }
+        else
+        {
+            <p>Sweet Bakery sẽ liên hệ và giao bánh trong thời gian sớm nhất!</p>
+        }
+
         <div style="display: flex; gap: 12px; justify-content: center; margin-top: 15px; flex-wrap: wrap;">
             <a href="@Url.Action("ChiTiet", "DonHang", new { id = Model.MaDonHang })" class="nut-bam nut-lon">Xem Chi Tiết Đơn Hàng</a>
             <a href="@Url.Action("DanhSach", "SanPham")" class="nut-bam nut-bam-phu nut-lon">Tiếp Tục Mua Bánh</a>

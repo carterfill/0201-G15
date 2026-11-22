@@ -1,0 +1,85 @@
+@model List<SweetBakery.Models.MaGiamGia>
+@{
+    ViewBag.Title = "Quản Lý Voucher";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    string tuKhoa = ViewBag.TuKhoa as string;
+    string trangThaiLoc = ViewBag.TrangThaiLoc as string;
+}
+<div class="admin-header-trang">
+    <h2>🎟️ Quản Lý Voucher</h2>
+    <a href="@Url.Action("Them")" class="nut-bam">➕ Thêm Voucher</a>
+</div>
+
+<form method="get" action="@Url.Action("Index")" class="admin-thanh-cong-cu">
+    <input type="text" name="tuKhoa" value="@tuKhoa" placeholder="🔍 Tìm mã hoặc tiêu đề..." class="admin-o-nhap" style="flex: 1;">
+    <select name="trangThai" class="admin-o-nhap">
+        <option value="" selected="@(string.IsNullOrEmpty(trangThaiLoc))">Tất cả trạng thái</option>
+        <option value="active" selected="@(trangThaiLoc == "active")">Đang hoạt động</option>
+        <option value="inactive" selected="@(trangThaiLoc == "inactive")">Đã tạm khóa</option>
+        <option value="expired" selected="@(trangThaiLoc == "expired")">Đã hết hạn</option>
+        <option value="out_of_stock" selected="@(trangThaiLoc == "out_of_stock")">Đã hết lượt</option>
+    </select>
+    <button type="submit" class="nut-bam nut-bam-nho">🔎 Lọc</button>
+    <a href="@Url.Action("Index")" class="nut-bam nut-bam-phu nut-bam-nho">Đặt lại</a>
+</form>
+
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Tiêu đề</th>
+            <th>Mức giảm</th>
+            <th>Đơn tối thiểu</th>
+            <th>Lượt còn</th>
+            <th>Thời hạn</th>
+            <th>Trạng thái</th>
+            <th style="width: 220px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 25px; color: var(--text-muted);">Không có voucher phù hợp.</td>
+            </tr>
+        }
+        @foreach (var voucher in Model)
+        {
+            <tr>
+                <td><strong>@voucher.Code</strong></td>
+                <td>@voucher.TieuDe</td>
+                <td>
+                    @if (voucher.LoaiGiam == MaGiamGia.LoaiPhanTram)
+                    {
+                        <span>@voucher.GiaTri.ToString("0.##")%</span>
+                        if (voucher.GiamToiDa.HasValue)
+                        {
+                            <br><em style="font-size: 12px; color: var(--text-muted);">tối đa @voucher.GiamToiDa.Value.ToString("N0") đ</em>
+                        }
+                    }
+                    else
+                    {
+                        <span>@voucher.GiaTri.ToString("N0") đ</span>
+                    }
+                </td>
+                <td>@voucher.DonToiThieu.ToString("N0") đ</td>
+                <td><span class="admin-so-luong">@voucher.SoLuong</span></td>
+                <td>@voucher.NgayBatDau.ToString("dd/MM/yyyy") - @voucher.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                <td><span class="badge-trang-thai @TrangThaiVoucher.Badge(voucher)">@TrangThaiVoucher.Ten(voucher)</span></td>
+                <td>
+                    <a href="@Url.Action("Sua", new { id = voucher.MaGiamGiaId })" class="nut-bam nut-bam-nho nut-sua">✏️ Sửa</a>
+
+                    <form action="@Url.Action("BatTat", new { id = voucher.MaGiamGiaId })" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho">@(voucher.DangHoatDong ? "⏸ Tắt" : "▶ Bật")</button>
+                    </form>
+
+                    <form action="@Url.Action("Xoa", new { id = voucher.MaGiamGiaId })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa voucher [@voucher.Code] không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

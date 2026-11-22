@@ -310,3 +310,77 @@
         gap: 2px;
     }
 }
+
+/* ===== Dashboard và trạng thái kho ===== */
+.admin-luoi-thong-ke {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.admin-the-thong-ke {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nhan-thong-ke {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.admin-so-lon {
+    font-size: 24px;
+    color: var(--primary-dark);
+    font-weight: 800;
+}
+
+.phu-thong-ke {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+a.phu-thong-ke {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.admin-hai-cot {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    margin-bottom: 26px;
+    align-items: start;
+}
+
+.admin-tieu-de-khoi {
+    font-size: 17px;
+    color: var(--text-main);
+    margin: 20px 0 12px;
+}
+
+.admin-so-luong-het {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+@media (max-width: 992px) {
+    .admin-luoi-thong-ke,
+    .admin-hai-cot {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-luoi-thong-ke,
+    .admin-hai-cot {
+        grid-template-columns: 1fr;
+    }
+}

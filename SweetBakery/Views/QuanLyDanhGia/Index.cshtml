@@ -1,0 +1,81 @@
+@model List<SweetBakery.Models.DanhGia>
+@{
+    ViewBag.Title = "Quản Lý Đánh Giá";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    string trangThaiLoc = ViewBag.TrangThaiLoc as string;
+}
+<div class="admin-header-trang">
+    <h2>⭐ Quản Lý Đánh Giá</h2>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="@Url.Action("Index")" class="nut-bam nut-bam-nho @(string.IsNullOrEmpty(trangThaiLoc) ? "admin-dang-chon" : "nut-bam-phu")">Tất cả</a>
+        <a href="@Url.Action("Index", new { trangThai = "cho-duyet" })" class="nut-bam nut-bam-nho @(trangThaiLoc == "cho-duyet" ? "admin-dang-chon" : "nut-bam-phu")">Chờ duyệt</a>
+        <a href="@Url.Action("Index", new { trangThai = "da-duyet" })" class="nut-bam nut-bam-nho @(trangThaiLoc == "da-duyet" ? "admin-dang-chon" : "nut-bam-phu")">Đã duyệt</a>
+    </div>
+</div>
+
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Khách hàng</th>
+            <th>Số sao</th>
+            <th>Nội dung</th>
+            <th>Ngày</th>
+            <th>Trạng thái</th>
+            <th style="width: 250px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">Không có đánh giá nào.</td>
+            </tr>
+        }
+        @foreach (var danhGia in Model)
+        {
+            <tr>
+                <td>
+                    <a href="@Url.Action("ChiTiet", "SanPham", new { id = danhGia.MaSanPham })" target="_blank">
+                        <strong>@danhGia.SanPham.TenSanPham</strong>
+                    </a>
+                </td>
+                <td>@danhGia.NguoiDung.HoTen</td>
+                <td><span class="sao">@Html.Raw(new string('★', danhGia.Sao) + new string('☆', 5 - danhGia.Sao))</span></td>
+                <td style="max-width: 360px;">@danhGia.NoiDung</td>
+                <td>@danhGia.NgayDanhGia.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    @if (danhGia.DaDuyet)
+                    {
+                        <span class="badge-trang-thai badge-da-giao">Đã duyệt</span>
+                    }
+                    else
+                    {
+                        <span class="badge-trang-thai badge-cho-xac-nhan">Chờ duyệt</span>
+                    }
+                </td>
+                <td>
+                    @if (!danhGia.DaDuyet)
+                    {
+                        <form action="@Url.Action("Duyet", new { id = danhGia.MaDanhGia })" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="nut-bam nut-bam-nho">✅ Duyệt</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form action="@Url.Action("BoDuyet", new { id = danhGia.MaDanhGia })" method="post" style="display: inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="nut-bam nut-bam-nho nut-bam-phu">👁️ Ẩn</button>
+                        </form>
+                    }
+
+                    <form action="@Url.Action("Xoa", new { id = danhGia.MaDanhGia })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đánh giá này không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

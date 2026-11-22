@@ -11,6 +11,8 @@
         </div>
 
         <form action="@Url.Action("DangKy", "TaiKhoan")" method="post">
+            @Html.AntiForgeryToken()
+
             <div class="hang-nhap">
                 @Html.LabelFor(m => m.HoTen)
                 @Html.TextBoxFor(m => m.HoTen, new { placeholder = "Ví dụ: Lê Thảo Nguyên" })

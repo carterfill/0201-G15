@@ -12,3 +12,32 @@
 </div>
 
 @Html.Partial("_ChiTietSanPham", Model, new ViewDataDictionary(ViewData) { ["ChoPhepMua"] = false })
+
+<div class="admin-header-trang" style="margin-top: 25px;">
+    <h3 class="admin-tieu-de-khoi" style="margin: 0;">📐 Phân Loại & Giá</h3>
+    <a href="@Url.Action("Index", "QuanLyPhanLoai", new { maSanPham = Model.MaSanPham })" class="nut-bam nut-bam-nho">Quản Lý Phân Loại</a>
+</div>
+
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Phân loại</th>
+            <th>Giá bán</th>
+            <th>Giá gốc</th>
+            <th>Tồn kho</th>
+            <th>Đã bán</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var phanLoai in Model.PhanLoais.OrderBy(p => p.Gia))
+        {
+            <tr>
+                <td><strong>@phanLoai.TenPhanLoai</strong></td>
+                <td>@phanLoai.Gia.ToString("N0") đ</td>
+                <td>@(phanLoai.GiaGoc.HasValue ? phanLoai.GiaGoc.Value.ToString("N0") + " đ" : "—")</td>
+                <td>@phanLoai.SoLuongTon</td>
+                <td>@phanLoai.DaBan</td>
+            </tr>
+        }
+    </tbody>
+</table>

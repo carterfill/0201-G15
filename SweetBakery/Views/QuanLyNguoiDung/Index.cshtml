@@ -31,6 +31,7 @@
                 <td>
                     <a href="@Url.Action("Sua", new { id = nd.MaNguoiDung })" class="nut-bam nut-bam-nho nut-sua">✏️ Sửa</a>
                     <form action="@Url.Action("Xoa", new { id = nd.MaNguoiDung })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản [@nd.HoTen] không?');">
+                        @Html.AntiForgeryToken()
                         <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
                     </form>
                 </td>

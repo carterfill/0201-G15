@@ -1,0 +1,54 @@
+@model SweetBakery.Models.PhanLoaiSanPham
+@{
+    ViewBag.Title = "Sửa Phân Loại";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var sanPham = (SweetBakery.Models.SanPham)ViewBag.SanPham;
+}
+<div class="admin-header-trang">
+    <h2>✏️ Sửa Phân Loại: @Model.TenPhanLoai</h2>
+</div>
+
+<div class="admin-khung-form">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.MaPhanLoai)
+        @Html.HiddenFor(m => m.MaSanPham)
+
+        <div class="luoi-2-cot-form">
+            <div class="hang-nhap">
+                @Html.LabelFor(m => m.TenPhanLoai)
+                @Html.TextBoxFor(m => m.TenPhanLoai, new { @class = "admin-o-nhap" })
+                @Html.ValidationMessageFor(m => m.TenPhanLoai, "", new { @class = "loi-nhap" })
+            </div>
+            <div class="hang-nhap">
+                @Html.LabelFor(m => m.Gia)
+                @Html.TextBoxFor(m => m.Gia, new { @class = "admin-o-nhap", type = "number", min = 1000, step = 1000 })
+                @Html.ValidationMessageFor(m => m.Gia, "", new { @class = "loi-nhap" })
+            </div>
+        </div>
+
+        <div class="luoi-2-cot-form">
+            <div class="hang-nhap">
+                @Html.LabelFor(m => m.GiaGoc)
+                @Html.TextBoxFor(m => m.GiaGoc, new { @class = "admin-o-nhap", type = "number", min = 0, step = 1000 })
+                @Html.ValidationMessageFor(m => m.GiaGoc, "", new { @class = "loi-nhap" })
+            </div>
+            <div class="hang-nhap">
+                @Html.LabelFor(m => m.SoLuongTon)
+                @Html.TextBoxFor(m => m.SoLuongTon, new { @class = "admin-o-nhap", type = "number", min = 0 })
+                @Html.ValidationMessageFor(m => m.SoLuongTon, "", new { @class = "loi-nhap" })
+            </div>
+        </div>
+
+        <div class="admin-khung-thong-tin" style="margin-top: 15px;">
+            <div class="admin-dong-thong-tin"><span>Đã bán:</span><strong>@Model.DaBan</strong></div>
+            <div class="admin-dong-thong-tin"><span>Thuộc bánh:</span><strong>@sanPham.TenSanPham</strong></div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="nut-bam">💾 Cập Nhật Phân Loại</button>
+            <a href="@Url.Action("Index", new { maSanPham = Model.MaSanPham })" class="nut-bam nut-bam-phu">&larr; Quay Lại</a>
+        </div>
+    }
+</div>

@@ -1,7 +1,8 @@
 @model List<SweetBakery.Models.MonTrongGio>
 @{
     ViewBag.Title = "Giỏ Hàng - Sweet Bakery";
-    string maGiamGia = ViewBag.MaGiamGia;
+    string maVoucher = ViewBag.MaVoucher as string;
+    var danhSachVoucher = (List<SweetBakery.Models.MaGiamGia>)ViewBag.DanhSachVoucher;
     decimal tamTinh = 0;
     foreach (var item in Model)
     {
@@ -44,21 +45,24 @@
                                 <img src="~/Content/images/@mon.SanPham.HinhAnh" alt="@mon.SanPham.TenSanPham" class="anh-nho">
                                 <div class="ten-sp-gio">
                                     <a href="@Url.Action("ChiTiet", "SanPham", new { id = mon.SanPham.MaSanPham })"><strong>@mon.SanPham.TenSanPham</strong></a>
-                                    <span class="gia-dong-mobile">@mon.SanPham.Gia.ToString("N0") đ</span>
+                                    <span class="ten-phan-loai">Phân loại: @mon.PhanLoai.TenPhanLoai</span>
+                                    <span class="gia-dong-mobile">@mon.PhanLoai.Gia.ToString("N0") đ</span>
                                 </div>
                             </td>
-                            <td class="cot-don-gia">@mon.SanPham.Gia.ToString("N0") đ</td>
+                            <td class="cot-don-gia">@mon.PhanLoai.Gia.ToString("N0") đ</td>
                             <td class="cot-so-luong">
                                 <form action="@Url.Action("CapNhat", "GioHang")" method="post" class="form-cap-nhat-gio">
-                                    <input type="hidden" name="id" value="@mon.SanPham.MaSanPham">
-                                    <input type="number" name="soLuong" value="@mon.SoLuong" min="1" max="99" class="o-nhap-so-luong">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maPhanLoai" value="@mon.PhanLoai.MaPhanLoai">
+                                    <input type="number" name="soLuong" value="@mon.SoLuong" min="1" max="@mon.PhanLoai.SoLuongTon" class="o-nhap-so-luong">
                                     <button type="submit" class="nut-cap-nhat-so-luong">Cập nhật</button>
                                 </form>
                             </td>
                             <td class="cot-thanh-tien"><strong>@mon.ThanhTien.ToString("N0") đ</strong></td>
                             <td class="cot-thao-tac">
                                 <form action="@Url.Action("Xoa", "GioHang")" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa món bánh này khỏi giỏ hàng không?');">
-                                    <input type="hidden" name="id" value="@mon.SanPham.MaSanPham">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maPhanLoai" value="@mon.PhanLoai.MaPhanLoai">
                                     <button type="submit" class="nut-xoa" title="Xóa món bánh này">🗑️</button>
                                 </form>
                             </td>
@@ -70,18 +74,38 @@
             <div class="khung-hanh-dong-gio">
                 <div class="khung-ma-giam-gia">
                     <h3>🎟️ Mã Giảm Giá / Voucher Ưu Đãi</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-                        Gợi ý: Nhập mã <strong>SWEET20</strong> (giảm 20k) hoặc <strong>FREESHIP</strong>
-                        @if (!string.IsNullOrEmpty(maGiamGia))
-                        {
-                            <br>
-                            <em>Đang áp dụng mã: <strong>@maGiamGia</strong></em>
-                        }
-                    </p>
+
+                    @if (!string.IsNullOrEmpty(maVoucher))
+                    {
+                        <div class="dang-ap-dung-voucher">
+                            <p>Đang áp dụng mã: <strong>@maVoucher</strong></p>
+                            <form action="@Url.Action("BoVoucher", "GioHang")" method="post" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="nut-bam nut-bam-phu nut-bam-nho">Bỏ mã</button>
+                            </form>
+                        </div>
+                    }
+
                     <form action="@Url.Action("ApDungVoucher", "GioHang")" method="post" class="form-coupon">
+                        @Html.AntiForgeryToken()
                         <input type="text" name="maVoucher" placeholder="Nhập mã ưu đãi...">
                         <button type="submit" class="nut-bam nut-bam-phu">Áp Dụng</button>
                     </form>
+
+                    @if (danhSachVoucher != null && danhSachVoucher.Count > 0)
+                    {
+                        <div class="danh-sach-voucher-goi-y">
+                            <p class="tieu-de-voucher-goi-y">Mã đang có:</p>
+                            @foreach (var voucher in danhSachVoucher)
+                            {
+                                <div class="dong-voucher-goi-y">
+                                    <strong>@voucher.Code</strong>
+                                    <span>@voucher.TieuDe</span>
+                                    <em>Đơn từ @voucher.DonToiThieu.ToString("N0") đ · còn @voucher.SoLuong lượt</em>
+                                </div>
+                            }
+                        </div>
+                    }
                 </div>
 
                 <div class="khung-tong-ket-gio">

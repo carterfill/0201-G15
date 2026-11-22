@@ -1,0 +1,87 @@
+@model List<SweetBakery.Models.LienHe>
+@{
+    ViewBag.Title = "Quản Lý Liên Hệ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    string loaiLoc = ViewBag.LoaiLoc as string;
+    bool? daXuLyLoc = ViewBag.DaXuLyLoc as bool?;
+}
+<div class="admin-header-trang">
+    <h2>✉️ Quản Lý Liên Hệ & Nhận Tin</h2>
+    <span style="font-size: 13.5px; color: var(--text-muted);">Tin nhắn từ trang Liên hệ và email đăng ký nhận tin ở footer</span>
+</div>
+
+<form method="get" action="@Url.Action("Index")" class="admin-thanh-cong-cu">
+    <select name="loai" class="admin-o-nhap">
+        <option value="" selected="@(string.IsNullOrEmpty(loaiLoc))">Tất cả loại</option>
+        <option value="@LienHe.LoaiLienHe" selected="@(loaiLoc == LienHe.LoaiLienHe)">Tin nhắn liên hệ</option>
+        <option value="@LienHe.LoaiNhanTin" selected="@(loaiLoc == LienHe.LoaiNhanTin)">Đăng ký nhận tin</option>
+    </select>
+    <select name="daXuLy" class="admin-o-nhap">
+        <option value="" selected="@(daXuLyLoc == null)">Tất cả trạng thái</option>
+        <option value="false" selected="@(daXuLyLoc == false)">Chưa xử lý</option>
+        <option value="true" selected="@(daXuLyLoc == true)">Đã xử lý</option>
+    </select>
+    <button type="submit" class="nut-bam nut-bam-nho">🔎 Lọc</button>
+    <a href="@Url.Action("Index")" class="nut-bam nut-bam-phu nut-bam-nho">Đặt lại</a>
+</form>
+
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Ngày gửi</th>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>Loại</th>
+            <th>Nội dung</th>
+            <th>Trạng thái</th>
+            <th style="width: 220px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);">Chưa có tin nhắn nào.</td>
+            </tr>
+        }
+        @foreach (var lienHe in Model)
+        {
+            <tr>
+                <td>@lienHe.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                <td><strong>@lienHe.HoTen</strong></td>
+                <td>@lienHe.Email</td>
+                <td>
+                    @if (lienHe.Loai == LienHe.LoaiNhanTin)
+                    {
+                        <span>Đăng ký nhận tin</span>
+                    }
+                    else
+                    {
+                        <span>Tin nhắn liên hệ</span>
+                    }
+                </td>
+                <td style="max-width: 380px;">@lienHe.NoiDung</td>
+                <td>
+                    @if (lienHe.DaXuLy)
+                    {
+                        <span class="badge-trang-thai badge-da-giao">Đã xử lý</span>
+                    }
+                    else
+                    {
+                        <span class="badge-trang-thai badge-cho-xac-nhan">Chưa xử lý</span>
+                    }
+                </td>
+                <td>
+                    <form action="@Url.Action("DoiTrangThai", new { id = lienHe.MaLienHe })" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho">@(lienHe.DaXuLy ? "↩ Chưa xử lý" : "✅ Đã xử lý")</button>
+                    </form>
+                    <form action="@Url.Action("Xoa", new { id = lienHe.MaLienHe })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tin nhắn này không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

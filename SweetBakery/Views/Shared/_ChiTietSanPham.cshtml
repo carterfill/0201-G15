@@ -1,7 +1,9 @@
 @model SweetBakery.Models.SanPham
 @{
     bool choPhepMua = ViewData["ChoPhepMua"] == null || (bool)ViewData["ChoPhepMua"];
-    bool conHang = Model.SoLuongTon > 0;
+    var dsPhanLoai = Model.PhanLoais.OrderBy(p => p.Gia).ToList();
+    var phanLoaiMacDinh = dsPhanLoai.FirstOrDefault(p => p.SoLuongTon > 0) ?? dsPhanLoai.FirstOrDefault();
+    bool conHang = dsPhanLoai.Any(p => p.SoLuongTon > 0);
 }
 <main class="khung-chua" id="khung-chi-tiet-san-pham">
     <div class="layout-chi-tiet-sp">
@@ -21,52 +23,91 @@
                 <span>|</span>
                 <span>Danh mục: <strong>@Model.DanhMuc.TenDanhMuc</strong></span>
                 <span>|</span>
-                <span class="danh-gia-sao"><span class="sao">★★★★★</span> (@(Model.Sao).0)</span>
+                <span class="danh-gia-sao">
+                    <span class="sao">@Html.Raw(new string('★', Model.Sao) + new string('☆', 5 - Model.Sao))</span>
+                    (@(Model.Sao).0)
+                </span>
                 <span>|</span>
                 <span style="color: var(--primary-dark); font-weight: 600;">Đã bán @Model.DaBan sản phẩm</span>
             </div>
 
             <div class="khung-gia-chi-tiet">
-                <span class="gia-hien-tai-ct">@Model.Gia.ToString("N0") đ</span>
-                @if (Model.GiaGoc.HasValue && Model.GiaGoc.Value > Model.Gia)
-                {
-                    <span class="gia-goc-ct">@Model.GiaGoc.Value.ToString("N0") đ</span>
-                    <span class="tiet-kiem-ct">(Tiết kiệm @((Model.GiaGoc.Value - Model.Gia).ToString("N0")) đ)</span>
-                }
+                <span class="gia-hien-tai-ct" id="gia-hien-tai">
+                    @(phanLoaiMacDinh != null ? phanLoaiMacDinh.Gia.ToString("N0") : Model.Gia.ToString("N0")) đ
+                </span>
+                <span class="gia-goc-ct" id="gia-goc-hien-tai">
+                    @if (phanLoaiMacDinh != null && phanLoaiMacDinh.GiaGoc.HasValue && phanLoaiMacDinh.GiaGoc.Value > phanLoaiMacDinh.Gia)
+                    {
+                        @(phanLoaiMacDinh.GiaGoc.Value.ToString("N0") + " đ")
+                    }
+                </span>
+                <span class="tiet-kiem-ct" id="tiet-kiem-hien-tai">
+                    @if (phanLoaiMacDinh != null && phanLoaiMacDinh.GiaGoc.HasValue && phanLoaiMacDinh.GiaGoc.Value > phanLoaiMacDinh.Gia)
+                    {
+                        @("(Tiết kiệm " + (phanLoaiMacDinh.GiaGoc.Value - phanLoaiMacDinh.Gia).ToString("N0") + " đ)")
+                    }
+                </span>
             </div>
 
             <p class="mo-ta-ngan-ct">@Model.MoTa</p>
 
             @if (choPhepMua && conHang)
             {
-                <div class="chon-so-luong-nhom">
-                    <label for="so-luong-chi-tiet">Số lượng (còn @Model.SoLuongTon chiếc):</label>
-                    <div class="bo-chon-so-luong">
-                        <button type="button" onclick="thayDoiSoLuong(-1)">-</button>
-                        <input type="text" id="so-luong-chi-tiet" value="1" readonly>
-                        <button type="button" onclick="thayDoiSoLuong(1)">+</button>
+                <form action="@Url.Action("Them", "GioHang")" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="chon-phan-loai">
+                        <label class="nhan-phan-loai">Chọn kích cỡ / phân loại:</label>
+                        @foreach (var phanLoai in dsPhanLoai)
+                        {
+                            <label class="dong-phan-loai @(phanLoai.SoLuongTon == 0 ? "het-hang" : "")">
+                                <input type="radio"
+                                       name="maPhanLoai"
+                                       value="@phanLoai.MaPhanLoai"
+                                       data-gia="@phanLoai.Gia"
+                                       data-gia-goc="@(phanLoai.GiaGoc ?? phanLoai.Gia)"
+                                       data-ton="@phanLoai.SoLuongTon"
+                                       checked="@(phanLoai == phanLoaiMacDinh)"
+                                       disabled="@(phanLoai.SoLuongTon == 0)"
+                                       onchange="capNhatPhanLoai()">
+                                <span>
+                                    <strong>@phanLoai.TenPhanLoai</strong>
+                                    — @phanLoai.Gia.ToString("N0") đ
+                                    @if (phanLoai.SoLuongTon == 0)
+                                    {
+                                        <em>(Hết hàng)</em>
+                                    }
+                                    else
+                                    {
+                                        <em>(còn @phanLoai.SoLuongTon phần)</em>
+                                    }
+                                </span>
+                            </label>
+                        }
                     </div>
-                </div>
 
-                <div class="nhom-nut-dat-hang-ct">
-                    <form action="@Url.Action("Them", "GioHang")" method="post" style="display: inline-block; margin: 0;">
-                        <input type="hidden" name="id" value="@Model.MaSanPham">
-                        <input type="hidden" name="soLuong" id="so-luong-them" value="1">
-                        <button type="submit" class="nut-bam nut-outline">🛒 Thêm Vào Giỏ Hàng</button>
-                    </form>
-                    <form action="@Url.Action("Them", "GioHang")" method="post" style="display: inline-block; margin: 0;">
-                        <input type="hidden" name="id" value="@Model.MaSanPham">
-                        <input type="hidden" name="soLuong" id="so-luong-mua" value="1">
-                        <input type="hidden" name="muaNgay" value="1">
-                        <button type="submit" class="nut-bam">⚡ Mua Ngay (Thanh Toán)</button>
-                    </form>
-                </div>
+                    <div class="chon-so-luong-nhom">
+                        <label for="so-luong-chi-tiet">Số lượng:</label>
+                        <input type="number"
+                               id="so-luong-chi-tiet"
+                               name="soLuong"
+                               value="1"
+                               min="1"
+                               max="@(phanLoaiMacDinh != null ? phanLoaiMacDinh.SoLuongTon : 0)"
+                               class="o-nhap-so-luong">
+                    </div>
 
-                <div class="chinh-sach-giao-banh">
-                    <p>🚚 <strong>Giao hàng:</strong> Hỏa tốc trong 2 giờ tại nội thành TP.HCM.</p>
-                    <p>❄️ <strong>Bảo quản khi giao:</strong> Đóng hộp giữ nhiệt kèm đá gel bảo quản bánh lạnh nguyên form.</p>
-                    <p>🎁 <strong>Ưu đãi:</strong> Tặng kèm dao cắt bánh, đĩa giấy và nến sinh nhật miễn phí.</p>
-                </div>
+                    <div class="nhom-nut-dat-hang-ct">
+                        <button type="submit" name="muaNgay" value="false" class="nut-bam nut-outline">🛒 Thêm Vào Giỏ Hàng</button>
+                        <button type="submit" name="muaNgay" value="true" class="nut-bam">⚡ Mua Ngay (Thanh Toán)</button>
+                    </div>
+
+                    <div class="chinh-sach-giao-banh">
+                        <p>🚚 <strong>Giao hàng:</strong> Hỏa tốc trong 2 giờ tại nội thành TP.HCM.</p>
+                        <p>❄️ <strong>Bảo quản khi giao:</strong> Đóng hộp giữ nhiệt kèm đá gel bảo quản bánh lạnh nguyên form.</p>
+                        <p>🎁 <strong>Ưu đãi:</strong> Tặng kèm dao cắt bánh, đĩa giấy và nến sinh nhật miễn phí.</p>
+                    </div>
+                </form>
             }
             else if (choPhepMua)
             {
@@ -107,15 +148,33 @@
 @if (choPhepMua && conHang)
 {
     <script>
-        function thayDoiSoLuong(delta) {
-            var oSoLuong = document.getElementById("so-luong-chi-tiet");
-            var soLuong = parseInt(oSoLuong.value) || 1;
-            soLuong += delta;
-            if (soLuong < 1) soLuong = 1;
-            if (soLuong > @Model.SoLuongTon) soLuong = @Model.SoLuongTon;
-            oSoLuong.value = soLuong;
-            document.getElementById("so-luong-them").value = soLuong;
-            document.getElementById("so-luong-mua").value = soLuong;
+        function capNhatPhanLoai() {
+            var radio = document.querySelector('input[name="maPhanLoai"]:checked');
+            if (!radio) return;
+
+            var gia = parseFloat(radio.getAttribute('data-gia'));
+            var giaGoc = parseFloat(radio.getAttribute('data-gia-goc'));
+            var ton = parseInt(radio.getAttribute('data-ton'));
+
+            document.getElementById('gia-hien-tai').innerText = gia.toLocaleString('vi-VN') + ' đ';
+
+            var oGiaGoc = document.getElementById('gia-goc-hien-tai');
+            var oTietKiem = document.getElementById('tiet-kiem-hien-tai');
+            if (giaGoc > gia) {
+                oGiaGoc.innerText = giaGoc.toLocaleString('vi-VN') + ' đ';
+                oGiaGoc.style.display = 'inline';
+                oTietKiem.innerText = '(Tiết kiệm ' + (giaGoc - gia).toLocaleString('vi-VN') + ' đ)';
+                oTietKiem.style.display = 'inline';
+            } else {
+                oGiaGoc.style.display = 'none';
+                oTietKiem.style.display = 'none';
+            }
+
+            var oSoLuong = document.getElementById('so-luong-chi-tiet');
+            oSoLuong.max = ton;
+            if (parseInt(oSoLuong.value) > ton) {
+                oSoLuong.value = ton;
+            }
         }
     </script>
 }

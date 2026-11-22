@@ -1,0 +1,66 @@
+@model List<SweetBakery.Models.PhanLoaiSanPham>
+@{
+    ViewBag.Title = "Phân Loại & Giá";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var sanPham = (SweetBakery.Models.SanPham)ViewBag.SanPham;
+}
+<div class="admin-header-trang">
+    <h2>🍰 Phân Loại & Giá: @sanPham.TenSanPham</h2>
+    <div style="display: flex; gap: 10px;">
+        <a href="@Url.Action("Them", new { maSanPham = sanPham.MaSanPham })" class="nut-bam">➕ Thêm Phân Loại</a>
+        <a href="@Url.Action("Index", "QuanLySanPham")" class="nut-bam nut-bam-phu">&larr; Danh Sách Bánh</a>
+    </div>
+</div>
+
+<div class="admin-khung-thong-tin" style="margin-bottom: 18px;">
+    <div class="admin-dong-thong-tin"><span>Giá hiển thị (thấp nhất):</span><strong>@sanPham.Gia.ToString("N0") đ</strong></div>
+    <div class="admin-dong-thong-tin"><span>Tồn kho tổng:</span><strong>@sanPham.SoLuongTon</strong></div>
+    <div class="admin-dong-thong-tin"><span>Đã bán tổng:</span><strong>@sanPham.DaBan</strong></div>
+</div>
+
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Phân loại / Kích cỡ</th>
+            <th>Giá bán</th>
+            <th>Giá gốc</th>
+            <th>Tồn kho</th>
+            <th>Đã bán</th>
+            <th>Trạng thái</th>
+            <th style="width: 180px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var phanLoai in Model)
+        {
+            <tr>
+                <td><strong>@phanLoai.TenPhanLoai</strong></td>
+                <td>@phanLoai.Gia.ToString("N0") đ</td>
+                <td>@(phanLoai.GiaGoc.HasValue ? phanLoai.GiaGoc.Value.ToString("N0") + " đ" : "—")</td>
+                <td><span class="admin-so-luong @(phanLoai.SoLuongTon <= 5 ? "admin-so-luong-het" : "")">@phanLoai.SoLuongTon</span></td>
+                <td>@phanLoai.DaBan</td>
+                <td>
+                    @if (phanLoai.SoLuongTon == 0)
+                    {
+                        <span class="badge-trang-thai badge-da-huy">Hết hàng</span>
+                    }
+                    else if (phanLoai.SoLuongTon <= 5)
+                    {
+                        <span class="badge-trang-thai badge-cho-xac-nhan">Sắp hết</span>
+                    }
+                    else
+                    {
+                        <span class="badge-trang-thai badge-da-giao">Còn hàng</span>
+                    }
+                </td>
+                <td>
+                    <a href="@Url.Action("Sua", new { id = phanLoai.MaPhanLoai })" class="nut-bam nut-bam-nho nut-sua">✏️ Sửa</a>
+                    <form action="@Url.Action("Xoa", new { id = phanLoai.MaPhanLoai })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phân loại [@phanLoai.TenPhanLoai] không?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nut-bam nut-bam-nho nut-xoa-admin">🗑️ Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,164 @@
+@{
+    ViewBag.Title = "Dashboard Quản Trị";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var donMoiNhat = (List<SweetBakery.Models.DonHang>)ViewBag.DonMoiNhat;
+    var sapHet = (List<SweetBakery.Models.PhanLoaiSanPham>)ViewBag.SapHet;
+    var banChay = (List<SweetBakery.Models.SanPham>)ViewBag.BanChay;
+    bool payOsEnabled = (bool)ViewBag.PayOsEnabled;
+    string payOsWebhookUrl = ViewBag.PayOsWebhookUrl as string;
+}
+<div class="admin-header-trang">
+    <h2>📊 Dashboard Thống Kê</h2>
+    <span style="font-size: 13.5px; color: var(--text-muted);">Cập nhật theo dữ liệu hiện tại của tiệm</span>
+</div>
+
+<div class="admin-luoi-thong-ke">
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Tổng doanh thu (đơn đã giao)</span>
+        <strong class="admin-so-lon">@(((decimal)ViewBag.DoanhThu).ToString("N0")) đ</strong>
+        <span class="phu-thong-ke">Hôm nay: @(((decimal)ViewBag.DoanhThuHomNay).ToString("N0")) đ</span>
+    </div>
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Doanh thu tháng này</span>
+        <strong class="admin-so-lon">@(((decimal)ViewBag.DoanhThuThangNay).ToString("N0")) đ</strong>
+        <span class="phu-thong-ke">Chỉ tính đơn đã giao</span>
+    </div>
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Đơn đang chờ xác nhận</span>
+        <strong class="admin-so-lon">@ViewBag.DonChoXacNhan</strong>
+        <a class="phu-thong-ke" href="@Url.Action("Index", "QuanLyDonHang", new { trangThai = 1 })">Xem danh sách &rarr;</a>
+    </div>
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Tổng đơn hàng</span>
+        <strong class="admin-so-lon">@ViewBag.TongDonHang</strong>
+        <span class="phu-thong-ke">Tất cả trạng thái</span>
+    </div>
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Sản phẩm</span>
+        <strong class="admin-so-lon">@ViewBag.TongSanPham</strong>
+        <span class="phu-thong-ke">Đang quản lý</span>
+    </div>
+    <div class="admin-the-thong-ke">
+        <span class="nhan-thong-ke">Khách hàng</span>
+        <strong class="admin-so-lon">@ViewBag.TongKhachHang</strong>
+        <span class="phu-thong-ke">Tài khoản khách</span>
+    </div>
+</div>
+
+<div class="admin-khung-form" style="margin-bottom: 24px;">
+    <h3 style="margin-bottom: 10px;">💳 Cổng thanh toán PayOS</h3>
+    @if (payOsEnabled)
+    {
+        <p style="font-size: 14px; color: var(--success); font-weight: 700;">Đang bật — khách có thể chọn thanh toán PayOS ở trang đặt hàng.</p>
+    }
+    else
+    {
+        <p style="font-size: 14px; color: var(--danger); font-weight: 700;">Đang tắt hoặc chưa cấu hình đủ 3 khóa PayOS.</p>
+    }
+
+    @if (payOsWebhookUrl != null)
+    {
+        <p style="font-size: 13.5px; margin-top: 8px;">Webhook URL: <code>@payOsWebhookUrl</code></p>
+        <form action="@Url.Action("ConfirmWebhook", "PayOs")" method="post" style="margin-top: 8px;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="nut-bam nut-bam-nho">🔗 Đăng ký / kiểm tra webhook</button>
+        </form>
+    }
+    else
+    {
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 8px;">
+            Chưa cấu hình <strong>PayOsPublicBaseUrl</strong>. Điền URL HTTPS public (ngrok/Cloudflare/host thật) trong web.config để PayOS gọi được webhook.
+        </p>
+    }
+</div>
+
+<div class="admin-hai-cot">
+    <div>
+        <h3 class="admin-tieu-de-khoi">📦 5 Đơn Hàng Mới Nhất</h3>
+        <table class="admin-bang">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (donMoiNhat.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 22px; color: var(--text-muted);">Chưa có đơn hàng nào.</td>
+                    </tr>
+                }
+                @foreach (var donHang in donMoiNhat)
+                {
+                    <tr>
+                        <td><a href="@Url.Action("ChiTiet", "QuanLyDonHang", new { id = donHang.MaDonHang })"><strong>#SB-@donHang.MaDonHang</strong></a></td>
+                        <td>@donHang.NguoiDung.HoTen</td>
+                        <td>@donHang.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><strong>@donHang.TongTien.ToString("N0") đ</strong></td>
+                        <td><span class="badge-trang-thai @TrangThaiDonHang.Badge(donHang.TrangThai)">@TrangThaiDonHang.Ten(donHang.TrangThai)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h3 class="admin-tieu-de-khoi">⚠️ Bánh Sắp Hết Kho (tồn ≤ 5)</h3>
+        <table class="admin-bang">
+            <thead>
+                <tr>
+                    <th>Bánh</th>
+                    <th>Phân loại</th>
+                    <th>Tồn</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (sapHet.Count == 0)
+                {
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 22px; color: var(--text-muted);">Tất cả phân loại đều còn đủ hàng.</td>
+                    </tr>
+                }
+                @foreach (var phanLoai in sapHet)
+                {
+                    <tr>
+                        <td>@phanLoai.SanPham.TenSanPham</td>
+                        <td>@phanLoai.TenPhanLoai</td>
+                        <td><span class="admin-so-luong @(phanLoai.SoLuongTon == 0 ? "admin-so-luong-het" : "")">@phanLoai.SoLuongTon</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h3 class="admin-tieu-de-khoi">🔥 Top 5 Bánh Bán Chạy</h3>
+<table class="admin-bang">
+    <thead>
+        <tr>
+            <th>Hình</th>
+            <th>Tên bánh</th>
+            <th>Danh mục</th>
+            <th>Đã bán</th>
+            <th>Giá thấp nhất</th>
+            <th>Tồn tổng</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var sanPham in banChay)
+        {
+            <tr>
+                <td><img src="~/Content/images/@sanPham.HinhAnh" alt="@sanPham.TenSanPham" class="admin-anh-mini"></td>
+                <td><strong>@sanPham.TenSanPham</strong></td>
+                <td>@sanPham.DanhMuc.TenDanhMuc</td>
+                <td>@sanPham.DaBan</td>
+                <td>@sanPham.Gia.ToString("N0") đ</td>
+                <td>@sanPham.SoLuongTon</td>
+            </tr>
+        }
+    </tbody>
+</table>

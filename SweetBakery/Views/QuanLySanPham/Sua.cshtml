@@ -13,6 +13,18 @@
     {
         @Html.HiddenFor(m => m.MaSanPham)
         @Html.HiddenFor(m => m.HinhAnh)
+        @Html.HiddenFor(m => m.Gia)
+        @Html.HiddenFor(m => m.GiaGoc)
+        @Html.HiddenFor(m => m.SoLuongTon)
+        @Html.HiddenFor(m => m.DaBan)
+        @Html.AntiForgeryToken()
+
+        <div class="admin-khung-thong-tin" style="margin-bottom: 18px;">
+            <p style="font-size: 14px; color: var(--text-main);">
+                Giá bán, tồn kho và số đã bán được quản lý theo từng phân loại / kích cỡ.
+                <a href="@Url.Action("Index", "QuanLyPhanLoai", new { maSanPham = Model.MaSanPham })" style="color: var(--primary-dark); font-weight: 700;">Quản lý phân loại &amp; giá &rarr;</a>
+            </p>
+        </div>
 
         <div class="luoi-2-cot-form">
             <div class="hang-nhap">
@@ -24,19 +36,6 @@
                 @Html.LabelFor(m => m.MaDanhMuc)
                 @Html.DropDownListFor(m => m.MaDanhMuc, new SelectList(danhMucs, "MaDanhMuc", "TenDanhMuc"), "-- Chọn danh mục --", new { @class = "admin-o-nhap" })
                 @Html.ValidationMessageFor(m => m.MaDanhMuc, "", new { @class = "loi-nhap" })
-            </div>
-        </div>
-
-        <div class="luoi-2-cot-form">
-            <div class="hang-nhap">
-                @Html.LabelFor(m => m.Gia)
-                @Html.TextBoxFor(m => m.Gia, new { @class = "admin-o-nhap", type = "number", min = 1000, step = 1000 })
-                @Html.ValidationMessageFor(m => m.Gia, "", new { @class = "loi-nhap" })
-            </div>
-            <div class="hang-nhap">
-                @Html.LabelFor(m => m.GiaGoc)
-                @Html.TextBoxFor(m => m.GiaGoc, new { @class = "admin-o-nhap", type = "number", min = 0, step = 1000 })
-                @Html.ValidationMessageFor(m => m.GiaGoc, "", new { @class = "loi-nhap" })
             </div>
         </div>
 
@@ -70,18 +69,6 @@
             <div class="hang-nhap">
                 @Html.LabelFor(m => m.Sao)
                 @Html.DropDownListFor(m => m.Sao, new SelectList(new[] { 1, 2, 3, 4, 5 }), new { @class = "admin-o-nhap" })
-            </div>
-        </div>
-
-        <div class="luoi-2-cot-form">
-            <div class="hang-nhap">
-                @Html.LabelFor(m => m.DaBan)
-                @Html.TextBoxFor(m => m.DaBan, new { @class = "admin-o-nhap", type = "number", min = 0 })
-            </div>
-            <div class="hang-nhap">
-                @Html.LabelFor(m => m.SoLuongTon)
-                @Html.TextBoxFor(m => m.SoLuongTon, new { @class = "admin-o-nhap", type = "number", min = 0 })
-                @Html.ValidationMessageFor(m => m.SoLuongTon, "", new { @class = "loi-nhap" })
             </div>
         </div>
 

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Web.Mvc;
+using SweetBakery.Filters;
 using SweetBakery.Models;
 
 namespace SweetBakery.Controllers
@@ -8,24 +9,26 @@ namespace SweetBakery.Controllers
     {
         private ShopDbContext db = new ShopDbContext();
 
-        public ActionResult DangNhap()
+        public ActionResult DangNhap(string returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
 
         [HttpPost]
-        public ActionResult DangNhap(string email, string matKhau)
+        [ValidateAntiForgeryToken]
+        public ActionResult DangNhap(string email, string matKhau, string returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
+
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(matKhau))
             {
                 ViewBag.Loi = "Vui lòng nhập đầy đủ Email và Mật khẩu!";
                 return View();
             }
 
-            var matKhauBam = BaoMat.BamMatKhau(matKhau);
-            var nguoiDung = db.NguoiDungs.FirstOrDefault(n => n.Email == email && n.MatKhau == matKhauBam);
-
-            if (nguoiDung == null)
+            var nguoiDung = db.NguoiDungs.FirstOrDefault(n => n.Email == email);
+            if (nguoiDung == null || !BaoMat.KiemTraMatKhau(matKhau, nguoiDung.MatKhau))
             {
                 ViewBag.Loi = "Email hoặc mật khẩu không đúng! Vui lòng thử lại.";
                 return View();
@@ -37,9 +40,14 @@ namespace SweetBakery.Controllers
 
             TempData["ThongBao"] = "Đăng nhập thành công! Xin chào " + nguoiDung.HoTen + " 👋";
 
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
             if (nguoiDung.VaiTro == "admin")
             {
-                return RedirectToAction("Index", "QuanLySanPham");
+                return RedirectToAction("Index", "QuanLyDashboard");
             }
             return RedirectToAction("Index", "Home");
         }
@@ -50,6 +58,7 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult DangKy(NguoiDung nguoiDung, string xacNhanMatKhau)
         {
             if (string.IsNullOrEmpty(xacNhanMatKhau))
@@ -81,13 +90,9 @@ namespace SweetBakery.Controllers
             return View(nguoiDung);
         }
 
+        [QuyenKhach]
         public ActionResult HoSo()
         {
-            if (Session["MaNguoiDung"] == null)
-            {
-                return RedirectToAction("DangNhap");
-            }
-
             var nguoiDung = db.NguoiDungs.Find((int)Session["MaNguoiDung"]);
             if (nguoiDung == null)
             {
@@ -98,13 +103,10 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [QuyenKhach]
+        [ValidateAntiForgeryToken]
         public ActionResult HoSo(string hoTen, string soDienThoai, string diaChi, string matKhauMoi)
         {
-            if (Session["MaNguoiDung"] == null)
-            {
-                return RedirectToAction("DangNhap");
-            }
-
             var nguoiDung = db.NguoiDungs.Find((int)Session["MaNguoiDung"]);
             if (nguoiDung == null)
             {
@@ -121,6 +123,13 @@ namespace SweetBakery.Controllers
             if (!string.IsNullOrEmpty(matKhauMoi) && matKhauMoi.Length < 6)
             {
                 ViewBag.Loi = "Mật khẩu mới phải có ít nhất 6 ký tự!";
+                return View(nguoiDung);
+            }
+            if (hoTen.Length > 100
+                || (soDienThoai != null && soDienThoai.Length > 15)
+                || (diaChi != null && diaChi.Length > 255))
+            {
+                ViewBag.Loi = "Thông tin cá nhân quá dài, vui lòng kiểm tra lại.";
                 return View(nguoiDung);
             }
 

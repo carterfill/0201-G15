@@ -16,8 +16,15 @@ namespace SweetBakery.Models
 
         public virtual SanPham SanPham { get; set; }
 
+        public int? MaPhanLoai { get; set; }
+
+        public virtual PhanLoaiSanPham PhanLoai { get; set; }
+
         [StringLength(150)]
         public string TenSanPham { get; set; }
+
+        [StringLength(100)]
+        public string TenPhanLoai { get; set; }
 
         [Column(TypeName = "decimal")]
         public decimal Gia { get; set; }

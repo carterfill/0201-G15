@@ -2,6 +2,7 @@
 @{
     ViewBag.Title = "Đặt Hàng & Thanh Toán - Sweet Bakery";
     var dsMon = (List<SweetBakery.Models.MonTrongGio>)ViewBag.DsMon;
+    bool payOsEnabled = ViewBag.PayOsEnabled != null && (bool)ViewBag.PayOsEnabled;
 }
 <div class="khung-chua">
     <div class="thanh-dieu-huong-con">
@@ -20,6 +21,7 @@
     </div>
 
     <form action="@Url.Action("DatHang", "DonHang")" method="post">
+        @Html.AntiForgeryToken()
         <div class="layout-checkout">
             <div class="khung-thong-tin-giao-hang">
                 <h3 class="tieu-de-khoi-checkout">📍 1. Thông Tin Nhận Bánh</h3>
@@ -61,27 +63,39 @@
                         </div>
                     </label>
 
-                    <label class="the-phuong-thuc">
-                        <input type="radio" name="phuongThuc" value="QR">
-                        <span style="font-size: 24px;">📲</span>
-                        <div class="thong-tin-pt">
-                            <strong>Chuyển khoản QR Ngân Hàng (VietQR / Momo)</strong>
-                            <span>Quét mã QR tự động điền số tài khoản và nội dung đơn</span>
-                        </div>
-                    </label>
-
-                    <label class="the-phuong-thuc">
-                        <input type="radio" name="phuongThuc" value="ATM">
-                        <span style="font-size: 24px;">💳</span>
-                        <div class="thong-tin-pt">
-                            <strong>Thẻ ATM Nội địa / Thẻ quốc tế Visa, Master</strong>
-                            <span>Thanh toán online qua cổng Napas an toàn</span>
-                        </div>
-                    </label>
+                    @if (payOsEnabled)
+                    {
+                        <label class="the-phuong-thuc">
+                            <input type="radio" name="phuongThuc" value="PAYOS">
+                            <span style="font-size: 24px;">🏦</span>
+                            <div class="thong-tin-pt">
+                                <strong>Thanh toán PayOS (QR / Ngân hàng)</strong>
+                                <span>Chuyển sang trang PayOS, quét QR hoặc chuyển khoản; hệ thống tự xác nhận qua webhook</span>
+                            </div>
+                        </label>
+                    }
+                    else
+                    {
+                        <label class="the-phuong-thuc">
+                            <input type="radio" name="phuongThuc" value="QR">
+                            <span style="font-size: 24px;">📲</span>
+                            <div class="thong-tin-pt">
+                                <strong>Chuyển khoản QR Ngân hàng (VietQR)</strong>
+                                <span>Mã QR và nội dung chuyển khoản hiện ngay sau khi đặt hàng</span>
+                            </div>
+                        </label>
+                    }
                 </div>
 
                 <div class="demo-qr-box">
-                    <p>💡 <em>Khi chọn quét mã QR, shipper hoặc nhân viên tiệm sẽ gửi mã VietQR chính xác để quý khách quét thanh toán nhanh trong 30 giây.</em></p>
+                    @if (payOsEnabled)
+                    {
+                        <p>💡 <em>Sau khi bấm đặt bánh, bạn sẽ được chuyển sang trang thanh toán PayOS. Đơn chỉ được coi là đã thanh toán khi PayOS xác nhận qua webhook hoặc khi bấm “Kiểm tra thanh toán”.</em></p>
+                    }
+                    else
+                    {
+                        <p>💡 <em>Với chuyển khoản QR, đơn hàng sẽ ở trạng thái “Chờ xác nhận thanh toán” cho đến khi tiệm kiểm tra và xác nhận giao dịch.</em></p>
+                    }
                 </div>
             </div>
 
@@ -95,7 +109,7 @@
                             <img src="~/Content/images/@mon.SanPham.HinhAnh" alt="@mon.SanPham.TenSanPham" class="checkout-item-img">
                             <div class="checkout-item-info">
                                 <h4>@mon.SanPham.TenSanPham</h4>
-                                <span class="checkout-item-qty">Số lượng: @mon.SoLuong x @(mon.SanPham.Gia.ToString("N0")) đ</span>
+                                <span class="checkout-item-qty">@mon.PhanLoai.TenPhanLoai · @mon.SoLuong x @(mon.PhanLoai.Gia.ToString("N0")) đ</span>
                             </div>
                             <div class="checkout-item-price">
                                 @(mon.ThanhTien.ToString("N0")) đ
@@ -114,7 +128,13 @@
                         <strong>@(((decimal)ViewBag.PhiShip).ToString("N0")) đ</strong>
                     </div>
                     <div class="dong-tinh-tien-checkout">
-                        <span>Khuyến mãi / Giảm giá:</span>
+                        <span>
+                            Khuyến mãi / Giảm giá:
+                            @if (ViewBag.MaVoucher != null)
+                            {
+                                <em>(mã @ViewBag.MaVoucher)</em>
+                            }
+                        </span>
                         <strong style="color: var(--danger);">-@(((decimal)ViewBag.GiamGia).ToString("N0")) đ</strong>
                     </div>
                     <div class="dong-tinh-tien-checkout tong">

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SweetBakery.Models
 {
@@ -16,6 +17,7 @@ namespace SweetBakery.Models
         [Required(ErrorMessage = "Vui lòng nhập email")]
         [EmailAddress(ErrorMessage = "Email không đúng định dạng")]
         [StringLength(150)]
+        [Index("IX_NguoiDung_Email", IsUnique = true)]
         [Display(Name = "Email")]
         public string Email { get; set; }
 

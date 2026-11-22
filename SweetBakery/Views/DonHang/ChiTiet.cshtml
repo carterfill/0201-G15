@@ -1,26 +1,14 @@
 @model SweetBakery.Models.DonHang
 @{
     ViewBag.Title = "Chi Tiết Đơn Hàng #" + Model.MaDonHang + " - Sweet Bakery";
-    string tenTrangThai = "Chờ xác nhận & chuẩn bị bánh";
-    if (Model.TrangThai == 2)
-    {
-        tenTrangThai = "Đang nướng bánh & chuẩn bị";
-    }
-    else if (Model.TrangThai == 3)
-    {
-        tenTrangThai = "Đang giao hàng";
-    }
-    else if (Model.TrangThai == 4)
-    {
-        tenTrangThai = "Đã giao hàng";
-    }
-    else if (Model.TrangThai == 5)
-    {
-        tenTrangThai = "Đã hủy";
-    }
-
     string[] tenBuoc = { "Đã Đặt Hàng", "Làm Bánh", "Đang Giao", "Hoàn Tất" };
     string[] moTaBuoc = { "Hệ thống tiếp nhận", "Nướng & trang trí bánh", "Shipper đang chuyển", "Giao tận tay quý khách" };
+    string noiDungChuyenKhoan = "SB-" + Model.MaDonHang;
+    bool laPayOs = Model.PhuongThucThanhToan != null && Model.PhuongThucThanhToan.Contains("PayOS");
+    bool choThanhToanQr = !laPayOs
+        && Model.PhuongThucThanhToan != null
+        && Model.PhuongThucThanhToan.Contains("QR")
+        && Model.TrangThaiThanhToan == TrangThaiThanhToan.ChoXacNhan;
 
     decimal tamTinh = 0;
     foreach (var chiTiet in Model.ChiTietDonHangs)
@@ -44,7 +32,7 @@
             <div>
                 <h2>Chi Tiết Đơn Hàng <span style="color: var(--primary-dark);">#SB-@Model.MaDonHang</span></h2>
                 <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
-                    Đặt lúc: <strong>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</strong> | Trạng thái: <strong style="color: var(--primary);">@tenTrangThai</strong>
+                    Đặt lúc: <strong>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</strong> | Trạng thái: <strong style="color: var(--primary);">@TrangThaiDonHang.Ten(Model.TrangThai)</strong>
                 </p>
             </div>
             <div class="nhom-nut-don">
@@ -53,7 +41,7 @@
             </div>
         </div>
 
-        @if (Model.TrangThai == 5)
+        @if (Model.TrangThai == TrangThaiDonHang.DaHuy)
         {
             <p class="canh-bao-huy">❌ Đơn hàng này đã bị hủy. Nếu có thắc mắc, vui lòng liên hệ hotline 0912.345.678.</p>
         }
@@ -97,9 +85,32 @@
                 <p><strong>Hình thức giao:</strong> Giao hàng hỏa tốc bảo quản lạnh</p>
                 <p><strong>Phương thức thanh toán:</strong> @Model.PhuongThucThanhToan</p>
                 <p><strong>Trạng thái thanh toán:</strong> <span style="color: var(--success); font-weight: 600;">@Model.TrangThaiThanhToan</span></p>
+                @if (!string.IsNullOrEmpty(Model.MaVoucher))
+                {
+                    <p><strong>Mã giảm giá:</strong> @Model.MaVoucher</p>
+                }
                 <p><strong>Đơn vị vận chuyển:</strong> Sweet Bakery Express (Nội thành TP.HCM)</p>
             </div>
         </div>
+
+        @if (laPayOs)
+        {
+            @Html.Partial("_ThanhToanPayOs", Model)
+        }
+        else if (choThanhToanQr)
+        {
+            <div class="hop-thanh-toan-qr hop-qr-trong-don">
+                <h3>Chuyển khoản cho đơn #SB-@Model.MaDonHang</h3>
+                <img src="@VietQrHelper.TaoUrl(Model.TongTien, noiDungChuyenKhoan)" alt="Mã QR chuyển khoản đơn #SB-@Model.MaDonHang" class="anh-qr-thanh-toan">
+                <div class="thong-tin-chuyen-khoan">
+                    <p><strong>Ngân hàng:</strong> @VietQrHelper.TenNganHang()</p>
+                    <p><strong>Số tài khoản:</strong> @VietQrHelper.SoTaiKhoan()</p>
+                    <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0") đ</p>
+                    <p><strong>Nội dung:</strong> @noiDungChuyenKhoan</p>
+                </div>
+                <p class="ghi-chu-qr">Nếu ảnh QR không hiển thị, hãy dùng thông tin chuyển khoản bên trên.</p>
+            </div>
+        }
 
         <div class="od-bang-wrap">
             <h3 style="font-size: 17px; margin-bottom: 12px; color: var(--text-main);">📋 Danh Sách Bánh Trong Đơn Hàng</h3>
@@ -120,6 +131,7 @@
                                 <img src="~/Content/images/@chiTiet.HinhAnh" alt="@chiTiet.TenSanPham" class="anh-nho">
                                 <div class="ten-sp-gio">
                                     <a href="@Url.Action("ChiTiet", "SanPham", new { id = chiTiet.MaSanPham })"><strong>@chiTiet.TenSanPham</strong></a>
+                                    <span class="ten-phan-loai">Phân loại: @chiTiet.TenPhanLoai</span>
                                     <span class="gia-dong-mobile">@chiTiet.Gia.ToString("N0") đ</span>
                                 </div>
                             </td>
@@ -149,6 +161,21 @@
                     <span>@Model.TongTien.ToString("N0") đ</span>
                 </div>
             </div>
+        </div>
+
+        <div class="nhom-nut-don" style="justify-content: flex-end; margin-top: 20px;">
+            <form action="@Url.Action("MuaLai", "DonHang", new { id = Model.MaDonHang })" method="post" style="display: inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nut-bam nut-bam-phu">Mua Lại Đơn Này</button>
+            </form>
+
+            @if (Model.TrangThai == TrangThaiDonHang.ChoXacNhan)
+            {
+                <form action="@Url.Action("HuyDon", "DonHang", new { id = Model.MaDonHang })" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn này không?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nut-bam nut-xoa-admin">Hủy Đơn</button>
+                </form>
+            }
         </div>
     </div>
 </main>

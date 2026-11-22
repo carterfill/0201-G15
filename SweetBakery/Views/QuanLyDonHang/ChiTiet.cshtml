@@ -2,28 +2,12 @@
 @{
     ViewBag.Title = "Đơn Hàng #SB-" + Model.MaDonHang;
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
-    string badgeTrangThai = "badge-cho-xac-nhan";
-    string tenTrangThai = "Chờ xác nhận";
-    if (Model.TrangThai == 2)
-    {
-        badgeTrangThai = "badge-dang-lam";
-        tenTrangThai = "Đang làm bánh";
-    }
-    else if (Model.TrangThai == 3)
-    {
-        badgeTrangThai = "badge-dang-giao";
-        tenTrangThai = "Đang giao";
-    }
-    else if (Model.TrangThai == 4)
-    {
-        badgeTrangThai = "badge-da-giao";
-        tenTrangThai = "Đã giao";
-    }
-    else if (Model.TrangThai == 5)
-    {
-        badgeTrangThai = "badge-da-huy";
-        tenTrangThai = "Đã hủy";
-    }
+    string noiDungChuyenKhoan = "SB-" + Model.MaDonHang;
+    bool laPayOs = Model.PhuongThucThanhToan != null && Model.PhuongThucThanhToan.Contains("PayOS");
+    bool choThanhToanQr = !laPayOs
+        && Model.PhuongThucThanhToan != null
+        && Model.PhuongThucThanhToan.Contains("QR")
+        && Model.TrangThaiThanhToan == TrangThaiThanhToan.ChoXacNhan;
 
     decimal tamTinh = 0;
     foreach (var chiTiet in Model.ChiTietDonHangs)
@@ -43,28 +27,123 @@
     <div class="admin-dong-thong-tin"><span>Địa chỉ giao:</span><strong>@Model.DiaChiGiao</strong></div>
     <div class="admin-dong-thong-tin"><span>Ghi chú:</span><strong>@Model.GhiChu</strong></div>
     <div class="admin-dong-thong-tin"><span>Thanh toán:</span><strong>@Model.PhuongThucThanhToan (@Model.TrangThaiThanhToan)</strong></div>
-    <div class="admin-dong-thong-tin"><span>Trạng thái hiện tại:</span><span class="badge-trang-thai @badgeTrangThai">@tenTrangThai</span></div>
+    @if (!string.IsNullOrEmpty(Model.MaVoucher))
+    {
+        <div class="admin-dong-thong-tin"><span>Voucher đã dùng:</span><strong>@Model.MaVoucher</strong></div>
+    }
+    @if (Model.PayOsOrderCode > 0)
+    {
+        <div class="admin-dong-thong-tin"><span>Mã đơn PayOS:</span><strong>@Model.PayOsOrderCode</strong></div>
+    }
+    @if (!string.IsNullOrEmpty(Model.PaymentLinkId))
+    {
+        <div class="admin-dong-thong-tin"><span>PaymentLinkId:</span><strong>@Model.PaymentLinkId</strong></div>
+    }
+    @if (!string.IsNullOrEmpty(Model.PayOsReference))
+    {
+        <div class="admin-dong-thong-tin"><span>Mã giao dịch PayOS:</span><strong>@Model.PayOsReference</strong></div>
+    }
+    @if (Model.ThoiGianThanhToan.HasValue)
+    {
+        <div class="admin-dong-thong-tin"><span>Thời gian thanh toán:</span><strong>@Model.ThoiGianThanhToan.Value.ToString("dd/MM/yyyy HH:mm")</strong></div>
+    }
+    <div class="admin-dong-thong-tin"><span>Trạng thái hiện tại:</span><span class="badge-trang-thai @TrangThaiDonHang.Badge(Model.TrangThai)">@TrangThaiDonHang.Ten(Model.TrangThai)</span></div>
 </div>
 
-<div class="admin-khung-form" style="margin-top: 20px;">
-    <h3 style="margin-bottom: 12px;">Cập nhật trạng thái đơn hàng:</h3>
-    <form action="@Url.Action("CapNhatTrangThai")" method="post" style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input type="hidden" name="id" value="@Model.MaDonHang">
-        <button type="submit" name="trangThai" value="2" class="nut-bam nut-bam-nho" disabled="@(Model.TrangThai == 2)">🧑‍🍳 Xác nhận làm bánh</button>
-        <button type="submit" name="trangThai" value="3" class="nut-bam nut-bam-nho" disabled="@(Model.TrangThai == 3)">🚚 Chuyển giao shipper</button>
-        <button type="submit" name="trangThai" value="4" class="nut-bam nut-bam-nho" disabled="@(Model.TrangThai == 4)">✅ Hoàn tất giao hàng</button>
-        @if (Model.TrangThai != 5 && Model.TrangThai != 4)
+@if (laPayOs)
+{
+    <div class="admin-khung-thong-tin" style="margin-top: 20px;">
+        <h3 style="margin-bottom: 10px;">🏦 Thanh toán PayOS</h3>
+        @if (Model.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan)
         {
-            <button type="submit" name="trangThai" value="5" class="nut-bam nut-bam-nho nut-xoa-admin" onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">❌ Hủy đơn</button>
+            <p style="color: var(--success); font-weight: 700;">Đã xác nhận thanh toán.</p>
         }
+        else
+        {
+            <p style="font-size: 13.5px; color: var(--text-muted);">Đơn chưa được PayOS xác nhận thanh toán.</p>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.CheckoutUrl))
+        {
+            <p style="margin: 10px 0;">
+                <a href="@Model.CheckoutUrl" target="_blank" rel="noopener" class="nut-bam nut-bam-nho">Mở trang thanh toán PayOS</a>
+            </p>
+        }
+
+        @if (Model.TrangThaiThanhToan != TrangThaiThanhToan.DaThanhToan)
+        {
+            <form action="@Url.Action("KiemTraPayOs", new { id = Model.MaDonHang })" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nut-bam nut-bam-nho nut-bam-phu">🔄 Kiểm tra thanh toán PayOS</button>
+            </form>
+        }
+    </div>
+}
+else if (choThanhToanQr)
+{
+    <div class="hop-thanh-toan-qr hop-qr-trong-don" style="margin-top: 20px;">
+        <h3>Thông tin chuyển khoản của khách</h3>
+        <img src="@VietQrHelper.TaoUrl(Model.TongTien, noiDungChuyenKhoan)" alt="Mã QR đơn #SB-@Model.MaDonHang" class="anh-qr-thanh-toan">
+        <div class="thong-tin-chuyen-khoan">
+            <p><strong>Ngân hàng:</strong> @VietQrHelper.TenNganHang()</p>
+            <p><strong>Số tài khoản:</strong> @VietQrHelper.SoTaiKhoan()</p>
+            <p><strong>Số tiền:</strong> @Model.TongTien.ToString("N0") đ</p>
+            <p><strong>Nội dung:</strong> @noiDungChuyenKhoan</p>
+        </div>
+        <p class="ghi-chu-qr">Kiểm tra sao kê rồi chọn “Đã thanh toán” bên dưới để xác nhận.</p>
+    </div>
+}
+
+<div class="admin-khung-form" style="margin-top: 20px;">
+    <h3 style="margin-bottom: 12px;">Cập nhật trạng thái & thanh toán</h3>
+    <form action="@Url.Action("CapNhatTrangThai")" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.MaDonHang">
+
+        <div class="luoi-2-cot-form">
+            <div class="hang-nhap">
+                <label>Trạng thái thanh toán</label>
+                <select name="trangThaiThanhToan" class="admin-o-nhap">
+                    <option value="@TrangThaiThanhToan.ChuaThanhToan" selected="@(Model.TrangThaiThanhToan == TrangThaiThanhToan.ChuaThanhToan)">@TrangThaiThanhToan.ChuaThanhToan</option>
+                    <option value="@TrangThaiThanhToan.ChoXacNhan" selected="@(Model.TrangThaiThanhToan == TrangThaiThanhToan.ChoXacNhan)">@TrangThaiThanhToan.ChoXacNhan</option>
+                    <option value="@TrangThaiThanhToan.DaThanhToan" selected="@(Model.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan)">@TrangThaiThanhToan.DaThanhToan</option>
+                    <option value="@TrangThaiThanhToan.DaHoanTien" selected="@(Model.TrangThaiThanhToan == TrangThaiThanhToan.DaHoanTien)">@TrangThaiThanhToan.DaHoanTien</option>
+                </select>
+            </div>
+            <div class="hang-nhap">
+                <label>Thao tác</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px;">
+                    <button type="submit" name="trangThai" value="@Model.TrangThai" class="nut-bam nut-bam-nho nut-bam-phu">💾 Lưu thanh toán</button>
+
+                    @if (Model.TrangThai == TrangThaiDonHang.ChoXacNhan)
+                    {
+                        <button type="submit" name="trangThai" value="2" class="nut-bam nut-bam-nho">🧑‍🍳 Xác nhận làm bánh</button>
+                    }
+                    else if (Model.TrangThai == TrangThaiDonHang.DangLamBanh)
+                    {
+                        <button type="submit" name="trangThai" value="3" class="nut-bam nut-bam-nho">🚚 Chuyển giao shipper</button>
+                    }
+                    else if (Model.TrangThai == TrangThaiDonHang.DangGiao)
+                    {
+                        <button type="submit" name="trangThai" value="4" class="nut-bam nut-bam-nho">✅ Hoàn tất giao hàng</button>
+                    }
+
+                    @if (!TrangThaiDonHang.DaKetThuc(Model.TrangThai))
+                    {
+                        <button type="submit" name="trangThai" value="5" class="nut-bam nut-bam-nho nut-xoa-admin" onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Hàng sẽ được hoàn lại kho.');">❌ Hủy đơn</button>
+                    }
+                </div>
+            </div>
+        </div>
     </form>
 </div>
 
-<h3 style="margin: 25px 0 12px;">📋 Danh sách bánh trong đơn:</h3>
+<h3 class="admin-tieu-de-khoi">📋 Danh sách bánh trong đơn</h3>
 <table class="admin-bang">
     <thead>
         <tr>
             <th>Bánh</th>
+            <th>Phân loại</th>
             <th>Đơn Giá</th>
             <th>Số Lượng</th>
             <th>Thành Tiền</th>
@@ -80,6 +159,7 @@
                         <strong>@chiTiet.TenSanPham</strong>
                     </div>
                 </td>
+                <td>@chiTiet.TenPhanLoai</td>
                 <td>@chiTiet.Gia.ToString("N0") đ</td>
                 <td>x@chiTiet.SoLuong</td>
                 <td><strong>@chiTiet.ThanhTien.ToString("N0") đ</strong></td>

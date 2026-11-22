@@ -1,0 +1,54 @@
+@model SweetBakery.Models.DonHang
+@{
+    bool daThanhToan = Model.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan;
+}
+<div class="hop-thanh-toan-qr hop-thanh-toan-payos">
+    <h3>🏦 Thanh toán qua PayOS</h3>
+
+    @if (daThanhToan)
+    {
+        <p class="payos-thanh-cong">✅ Đơn hàng đã được PayOS xác nhận thanh toán.</p>
+        if (Model.ThoiGianThanhToan.HasValue)
+        {
+            <p><strong>Thời gian:</strong> @Model.ThoiGianThanhToan.Value.ToString("dd/MM/yyyy HH:mm")</p>
+        }
+        if (!string.IsNullOrEmpty(Model.PayOsReference))
+        {
+            <p><strong>Mã giao dịch:</strong> @Model.PayOsReference</p>
+        }
+    }
+    else
+    {
+        <p>Đơn hàng đang chờ xác nhận thanh toán từ PayOS.</p>
+        <p style="font-size: 13px; color: var(--text-muted);">
+            Nếu bạn đã chuyển khoản, hãy bấm <strong>Kiểm tra thanh toán</strong>.
+            Hệ thống cũng tự cập nhật khi nhận được webhook từ PayOS.
+        </p>
+
+        if (!string.IsNullOrEmpty(Model.CheckoutUrl))
+        {
+            <p style="margin-top: 12px;">
+                <a href="@Model.CheckoutUrl" target="_blank" rel="noopener" class="nut-bam">Mở trang thanh toán PayOS</a>
+            </p>
+        }
+        else
+        {
+            <p class="canh-bao-payos">Chưa có link thanh toán. Bạn có thể tạo lại mã bên dưới.</p>
+        }
+
+        <div class="nhom-nut-payos">
+            <form action="@Url.Action("KiemTraThanhToan", "PayOs", new { id = Model.MaDonHang })" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nut-bam nut-bam-phu">🔄 Kiểm tra thanh toán</button>
+            </form>
+
+            if (string.IsNullOrEmpty(Model.CheckoutUrl))
+            {
+                <form action="@Url.Action("TaoLaiLink", "PayOs", new { id = Model.MaDonHang })" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nut-bam">🔗 Tạo lại link thanh toán</button>
+                </form>
+            }
+        </div>
+    }
+</div>

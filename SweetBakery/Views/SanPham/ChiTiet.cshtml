@@ -2,6 +2,11 @@
 @{
     ViewBag.Title = Model.TenSanPham + " - Sweet Bakery";
     var sanPhamLienQuan = (List<SweetBakery.Models.SanPham>)ViewBag.SanPhamLienQuan;
+    var dsDanhGia = (List<SweetBakery.Models.DanhGia>)ViewBag.DsDanhGia;
+    double saoTrungBinh = (double)ViewBag.SaoTrungBinh;
+    int soDanhGia = (int)ViewBag.SoDanhGia;
+    var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as SweetBakery.Models.DanhGia;
+    bool daMuaSanPham = (bool)ViewBag.DaMuaSanPham;
 }
 <div class="khung-chua">
     <div class="thanh-dieu-huong-con">
@@ -14,6 +19,87 @@
 </div>
 
 @Html.Partial("_ChiTietSanPham", Model, new ViewDataDictionary(ViewData) { ["ChoPhepMua"] = true })
+
+<section class="khung-chua khoi-danh-gia" style="margin-bottom: 40px;">
+    <div class="tieu-de-trang">
+        <h2>Đánh Giá Từ Khách Hàng</h2>
+        <p>
+            @if (soDanhGia > 0)
+            {
+                <span>@saoTrungBinh.ToString("0.0") / 5 từ @soDanhGia đánh giá đã duyệt</span>
+            }
+            else
+            {
+                <span>Chưa có đánh giá nào cho bánh này</span>
+            }
+        </p>
+    </div>
+
+    <div class="luoi-danh-gia">
+        <div class="danh-sach-danh-gia">
+            @if (dsDanhGia.Count == 0)
+            {
+                <p class="chua-co-danh-gia">Hãy là khách hàng đầu tiên đánh giá món bánh này nhé!</p>
+            }
+            else
+            {
+                foreach (var danhGia in dsDanhGia)
+                {
+                    <div class="the-danh-gia">
+                        <div class="dau-danh-gia">
+                            <strong>@danhGia.NguoiDung.HoTen</strong>
+                            <span class="sao">@Html.Raw(new string('★', danhGia.Sao) + new string('☆', 5 - danhGia.Sao))</span>
+                        </div>
+                        <span class="ngay-danh-gia">@danhGia.NgayDanhGia.ToString("dd/MM/yyyy")</span>
+                        <p>@danhGia.NoiDung</p>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="khung-gui-danh-gia">
+            <h3>Viết đánh giá của bạn</h3>
+            @if (Session["MaNguoiDung"] == null)
+            {
+                <p>Vui lòng <a href="@Url.Action("DangNhap", "TaiKhoan", new { returnUrl = Request.RawUrl })">đăng nhập</a> để gửi đánh giá.</p>
+            }
+            else if (!daMuaSanPham)
+            {
+                <p>Bạn chỉ có thể đánh giá sau khi đã nhận được bánh này trong một đơn hàng đã giao.</p>
+            }
+            else
+            {
+                if (danhGiaCuaToi != null && !danhGiaCuaToi.DaDuyet)
+                {
+                    <p class="ghi-chu-danh-gia">Đánh giá trước đó của bạn đang chờ duyệt. Gửi lại sẽ cập nhật đánh giá cũ.</p>
+                }
+
+                <form action="@Url.Action("GuiDanhGia", "SanPham")" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maSanPham" value="@Model.MaSanPham">
+
+                    <div class="hang-nhap">
+                        <label for="sao-danh-gia">Chọn số sao:</label>
+                        <select id="sao-danh-gia" name="sao" class="o-nhap-so-luong" style="width: 100%;">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                bool dangChon = danhGiaCuaToi != null ? danhGiaCuaToi.Sao == i : i == 5;
+                                <option value="@i" selected="@dangChon">@i sao</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="hang-nhap">
+                        <label for="noi-dung-danh-gia">Nội dung:</label>
+                        <textarea id="noi-dung-danh-gia" name="noiDung" rows="4" required placeholder="Cảm nhận của bạn về hương vị, cách đóng gói, giao hàng...">@(danhGiaCuaToi != null ? danhGiaCuaToi.NoiDung : "")</textarea>
+                    </div>
+
+                    <button type="submit" class="nut-bam">Gửi Đánh Giá</button>
+                </form>
+            }
+        </div>
+    </div>
+</section>
 
 <section class="khung-chua" style="margin-bottom: 50px;">
     <div class="tieu-de-trang">

@@ -16,6 +16,8 @@
         }
 
         <form action="@Url.Action("HoSo", "TaiKhoan")" method="post">
+            @Html.AntiForgeryToken()
+
             <div class="hang-nhap">
                 <label>Email tài khoản:</label>
                 <input type="email" value="@Model.Email" disabled>

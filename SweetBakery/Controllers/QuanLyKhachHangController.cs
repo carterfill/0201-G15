@@ -1,26 +1,17 @@
-using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using SweetBakery.Filters;
 using SweetBakery.Models;
 
 namespace SweetBakery.Controllers
 {
+    [QuyenAdmin]
     public class QuanLyKhachHangController : Controller
     {
         private ShopDbContext db = new ShopDbContext();
 
-        private bool LaAdmin()
-        {
-            return Session["VaiTro"] as string == "admin";
-        }
-
         public ActionResult Index()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var khachHangs = db.NguoiDungs
                 .Where(n => n.VaiTro == "khach")
                 .OrderBy(n => n.MaNguoiDung)
@@ -30,10 +21,6 @@ namespace SweetBakery.Controllers
 
         public ActionResult ChiTiet(int? id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             if (id == null)
             {
                 return HttpNotFound();

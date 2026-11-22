@@ -10,6 +10,8 @@
 <div class="admin-khung-form">
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
+
         <div class="luoi-2-cot-form">
             <div class="hang-nhap">
                 @Html.LabelFor(m => m.HoTen)

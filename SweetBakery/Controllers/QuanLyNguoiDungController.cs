@@ -1,26 +1,18 @@
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using SweetBakery.Filters;
 using SweetBakery.Models;
 
 namespace SweetBakery.Controllers
 {
+    [QuyenAdmin]
     public class QuanLyNguoiDungController : Controller
     {
         private ShopDbContext db = new ShopDbContext();
 
-        private bool LaAdmin()
-        {
-            return Session["VaiTro"] as string == "admin";
-        }
-
         public ActionResult Index()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var nguoiDungs = db.NguoiDungs
                 .Where(n => n.VaiTro == "admin")
                 .OrderBy(n => n.MaNguoiDung)
@@ -30,21 +22,13 @@ namespace SweetBakery.Controllers
 
         public ActionResult Them()
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Them(NguoiDung nguoiDung)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             if (db.NguoiDungs.Any(n => n.Email == nguoiDung.Email))
             {
                 ModelState.AddModelError("Email", "Email này đã được sử dụng, vui lòng dùng email khác");
@@ -64,10 +48,6 @@ namespace SweetBakery.Controllers
 
         public ActionResult Sua(int? id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
             if (id == null)
             {
                 return HttpNotFound();
@@ -82,13 +62,9 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Sua(NguoiDung nguoiDung, string matKhauMoi)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             if (db.NguoiDungs.Any(n => n.Email == nguoiDung.Email && n.MaNguoiDung != nguoiDung.MaNguoiDung))
             {
                 ModelState.AddModelError("Email", "Email này đã được sử dụng, vui lòng dùng email khác");
@@ -123,13 +99,9 @@ namespace SweetBakery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Xoa(int id)
         {
-            if (!LaAdmin())
-            {
-                return RedirectToAction("DangNhap", "TaiKhoan");
-            }
-
             var nguoiDung = db.NguoiDungs.Find(id);
             if (nguoiDung == null)
             {

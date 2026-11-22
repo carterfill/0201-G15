@@ -1,0 +1,74 @@
+@model SweetBakery.Models.MaGiamGia
+
+<div class="luoi-2-cot-form">
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.Code)
+        @Html.TextBoxFor(m => m.Code, new { @class = "admin-o-nhap", placeholder = "VD: SINHNHAT2026" })
+        @Html.ValidationMessageFor(m => m.Code, "", new { @class = "loi-nhap" })
+    </div>
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.TieuDe)
+        @Html.TextBoxFor(m => m.TieuDe, new { @class = "admin-o-nhap", placeholder = "Mô tả ngắn hiển thị cho khách" })
+        @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "loi-nhap" })
+    </div>
+</div>
+
+<div class="luoi-2-cot-form">
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.LoaiGiam)
+        <select name="LoaiGiam" class="admin-o-nhap">
+            <option value="@MaGiamGia.LoaiSoTien" selected="@(Model.LoaiGiam == MaGiamGia.LoaiSoTien)">Giảm số tiền cố định</option>
+            <option value="@MaGiamGia.LoaiPhanTram" selected="@(Model.LoaiGiam == MaGiamGia.LoaiPhanTram)">Giảm theo phần trăm</option>
+        </select>
+        @Html.ValidationMessageFor(m => m.LoaiGiam, "", new { @class = "loi-nhap" })
+    </div>
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.GiaTri)
+        @Html.TextBoxFor(m => m.GiaTri, new { @class = "admin-o-nhap", type = "number", min = 0, step = 1000 })
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 5px;">Nhập 20.000 nếu giảm 20.000 đ, hoặc nhập 10 nếu giảm 10%.</p>
+        @Html.ValidationMessageFor(m => m.GiaTri, "", new { @class = "loi-nhap" })
+    </div>
+</div>
+
+<div class="luoi-2-cot-form">
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.GiamToiDa)
+        @Html.TextBoxFor(m => m.GiamToiDa, new { @class = "admin-o-nhap", type = "number", min = 0, step = 1000 })
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 5px;">Chỉ dùng cho loại phần trăm, để trống nếu không giới hạn.</p>
+        @Html.ValidationMessageFor(m => m.GiamToiDa, "", new { @class = "loi-nhap" })
+    </div>
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.DonToiThieu)
+        @Html.TextBoxFor(m => m.DonToiThieu, new { @class = "admin-o-nhap", type = "number", min = 0, step = 1000 })
+        @Html.ValidationMessageFor(m => m.DonToiThieu, "", new { @class = "loi-nhap" })
+    </div>
+</div>
+
+<div class="luoi-2-cot-form">
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.SoLuong)
+        @Html.TextBoxFor(m => m.SoLuong, new { @class = "admin-o-nhap", type = "number", min = 0 })
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 5px;">Số lượt còn lại của mã.</p>
+        @Html.ValidationMessageFor(m => m.SoLuong, "", new { @class = "loi-nhap" })
+    </div>
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.DangHoatDong)
+        <div style="display: flex; align-items: center; gap: 8px; padding-top: 8px;">
+            @Html.CheckBoxFor(m => m.DangHoatDong)
+            <span>Cho phép khách sử dụng mã</span>
+        </div>
+    </div>
+</div>
+
+<div class="luoi-2-cot-form">
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.NgayBatDau)
+        @Html.TextBoxFor(m => m.NgayBatDau, "{0:yyyy-MM-dd}", new { @class = "admin-o-nhap", type = "date" })
+        @Html.ValidationMessageFor(m => m.NgayBatDau, "", new { @class = "loi-nhap" })
+    </div>
+    <div class="hang-nhap">
+        @Html.LabelFor(m => m.NgayKetThuc)
+        @Html.TextBoxFor(m => m.NgayKetThuc, "{0:yyyy-MM-dd}", new { @class = "admin-o-nhap", type = "date" })
+        @Html.ValidationMessageFor(m => m.NgayKetThuc, "", new { @class = "loi-nhap" })
+    </div>
+</div>
