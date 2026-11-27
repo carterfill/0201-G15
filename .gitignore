@@ -18,7 +18,7 @@ packages/
 *.mdf
 *.ldf
 
-# Cấu hình bí mật (PayOS, VietQR, connection string...)
+# Cấu hình bí mật hihi (PayOS, VietQR, connection string...)
 **/App_Data/appSettings.config
 **/App_Data/*.secret.config
 
