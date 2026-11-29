@@ -152,6 +152,7 @@
     <Content Include="Content\style.css" />
     <Content Include="Database\SweetBakery.sql" />
     <Content Include="Global.asax" />
+    <Content Include="Scripts\gio-hang.js" />
     <Content Include="Views\DonHang\ChiTiet.cshtml" />
     <Content Include="Views\DonHang\DatHang.cshtml" />
     <Content Include="Views\DonHang\LichSu.cshtml" />

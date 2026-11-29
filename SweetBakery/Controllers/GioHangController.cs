@@ -81,6 +81,7 @@ namespace SweetBakery.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Them(int? maPhanLoai, int? id, int soLuong = 1, bool muaNgay = false)
         {
+            bool themTaiCho = Request.IsAjaxRequest() && !muaNgay;
             PhanLoaiSanPham phanLoai = null;
             if (maPhanLoai.HasValue)
             {
@@ -109,6 +110,10 @@ namespace SweetBakery.Controllers
 
             if (phanLoai == null)
             {
+                if (themTaiCho)
+                {
+                    return Json(new { thanhCong = false, thongBao = "Sản phẩm không còn tồn tại. Vui lòng tải lại trang để chọn sản phẩm khác." });
+                }
                 return HttpNotFound();
             }
             if (soLuong < 1)
@@ -122,7 +127,12 @@ namespace SweetBakery.Controllers
 
             if (soLuongHienTai + soLuong > phanLoai.SoLuongTon)
             {
-                TempData["ThongBao"] = "Chỉ còn " + phanLoai.SoLuongTon + " phần [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] trong kho!";
+                var thongBaoHetHang = "Chỉ còn " + phanLoai.SoLuongTon + " phần [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] trong kho!";
+                if (themTaiCho)
+                {
+                    return Json(new { thanhCong = false, thongBao = thongBaoHetHang, soLuongGioHang = gioHang.Sum(g => g.SoLuong) });
+                }
+                TempData["ThongBao"] = thongBaoHetHang;
                 return RedirectToAction("Index", "GioHang");
             }
 
@@ -135,7 +145,12 @@ namespace SweetBakery.Controllers
                 gioHang.Add(new GioHangItem { MaPhanLoai = phanLoai.MaPhanLoai, SoLuong = soLuong });
             }
 
-            TempData["ThongBao"] = "Đã thêm [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] vào giỏ hàng! 🛒";
+            var thongBaoThanhCong = "Đã thêm [" + phanLoai.SanPham.TenSanPham + " - " + phanLoai.TenPhanLoai + "] vào giỏ hàng! 🛒";
+            if (themTaiCho)
+            {
+                return Json(new { thanhCong = true, thongBao = thongBaoThanhCong, soLuongGioHang = gioHang.Sum(g => g.SoLuong) });
+            }
+            TempData["ThongBao"] = thongBaoThanhCong;
 
             if (muaNgay)
             {

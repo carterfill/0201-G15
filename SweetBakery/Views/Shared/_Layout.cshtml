@@ -64,7 +64,7 @@
                 <li><a href="@Url.Action("LienHe", "Home")" class="@(controllerHienTai == "Home" && actionHienTai == "LienHe" ? "dang-chon" : "")">Liên Hệ</a></li>
                 <li>
                     <a href="@Url.Action("Index", "GioHang")" class="nut-gio-hang @(controllerHienTai == "GioHang" ? "dang-chon" : "")">
-                        🛒 Giỏ Hàng (<span>@soLuongGioHang</span>)
+                        🛒 Giỏ Hàng (<span id="so-luong-gio-hang" aria-live="polite">@soLuongGioHang</span>)
                     </a>
                 </li>
             </ul>
@@ -125,5 +125,7 @@
             </div>
         </div>
     </footer>
+    <div id="thong-bao-gio-hang" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+    <script src="@Url.Content("~/Scripts/gio-hang.js")"></script>
 </body>
 </html>
